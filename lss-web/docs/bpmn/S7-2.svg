@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 444" width="1088" height="444" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Export to SQLite for analysis">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1088" height="444" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Export to SQLite for analysis</text>
+<rect x="10" y="40" width="1068" height="390" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Learner /</tspan><tspan x="0" dy="1.1em">analyst</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<rect x="10" y="300" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="300" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,365.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Local analysis</tspan><tspan x="0" dy="1.1em">tools</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L396.0,235.0 L396.0,105.0 L410.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,105.0 L564.0,105.0 L564.0,365.0 L578.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,365.0 L746.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,365.0 L906.0,365.0 L906.0,105.0 L966.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Studies: quizzes,</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">reviews, cases</text>
+<rect x="242.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">Log answers, events</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">and case attempts</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">in browser storage</text>
+<rect x="410.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="94.5" text-anchor="middle" fill="#1c2420">Download JSON or</text>
+<text x="480.0" y="109.5" text-anchor="middle" fill="#1c2420">CSV from Export</text>
+<text x="480.0" y="124.5" text-anchor="middle" fill="#1c2420">data</text>
+<rect x="578.0" y="334.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="354.5" text-anchor="middle" fill="#1c2420">Import into SQLite</text>
+<text x="648.0" y="369.5" text-anchor="middle" fill="#1c2420">with</text>
+<text x="648.0" y="384.5" text-anchor="middle" fill="#1c2420">import_to_sqlite.py</text>
+<rect x="746.0" y="335.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="362.0" text-anchor="middle" fill="#1c2420">Run SQL queries or</text>
+<text x="816.0" y="377.0" text-anchor="middle" fill="#1c2420">open in pandas</text>
+<circle cx="984.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="139.0" text-anchor="middle" fill="#1c2420">Insights on weak</text>
+<text x="984.0" y="154.0" text-anchor="middle" fill="#1c2420">topics and gaps</text>
+</svg>

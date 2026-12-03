@@ -1,0 +1,1383 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning Hub: product documentation</title><style>
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c2420;background:#f6f7f5;margin:0}
+main{max-width:980px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:1.9rem} h2{margin-top:2.2em;border-bottom:2px solid #1F8A4C;padding-bottom:.2em} h3{margin-top:1.8em}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.93rem;background:#fff}
+th,td{border:1px solid #dfe4e0;padding:6px 9px;text-align:left;vertical-align:top} th{background:#e3f3ea}
+code{background:#e8eee9;padding:1px 5px;border-radius:4px;font-size:.9em} pre code{display:block;padding:10px;overflow:auto}
+.diagram{background:#fff;border:1px solid #dfe4e0;border-radius:10px;padding:8px;margin:14px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
+@media print{body{background:#fff}.diagram{break-inside:avoid}}
+</style></head><body><main><h1>Learning Hub (Lean Six Sigma Green Belt trainer): product documentation</h1>
+<p>Version 0.5.0, 3 December 2026. This document describes how the product works, why it changed, and what the process looked like before (AS-IS) and after (TO-BE) each change. Every story has a text description and BPMN diagrams (<code>docs/bpmn/*.bpmn</code>, openable in bpmn.io or Camunda Modeler; the same diagrams are embedded here as SVG).</p>
+<p>Companion files: <a href="#changelog">CHANGELOG.md</a>, <a href="CONTENT_REVIEW.md">CONTENT_REVIEW.md</a>, <a href="AI_INTEGRATION.md">AI_INTEGRATION.md</a>, <a href="analytics/">analytics/</a>, <a href="../README.md">../README.md</a>.</p>
+<h2>How this record was made</h2>
+<p>It was reconstructed from the working session in which the product was built (requests, decisions, errors and fixes) and then checked against the code, the tests and file timestamps. Where something could not be verified, it is marked <strong>(not verified)</strong>. Version numbers and dates were assigned retroactively: the dates come from file timestamps and the session, not from a release process.</p>
+<h2>1. Product overview</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Learn and practise for the Lean Six Sigma (LSS) Green Belt certification, and (later) other IT and analytics courses.</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>A self-learner (the product owner), and an interviewer who is shown the product as a Business Analyst portfolio piece.</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>Static website: HTML, CSS and plain JavaScript. No server, no build step, no account. Progress is stored in the browser (localStorage).</td>
+</tr>
+<tr>
+<td>Courses</td>
+<td>Lean Six Sigma (live). CompTIA Security+, CompTIA Network+ and SQL show "Coming Soon!".</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>6 sections, 32 lessons, 123 quiz questions, 10 business cases.</td>
+</tr>
+<tr>
+<td>Languages</td>
+<td>English only (product owner's requirement).</td>
+</tr>
+</tbody>
+</table>
+<h3>1.1 Modules</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Responsibility</th>
+<th>Touches the screen?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/source_content.json</code></td>
+<td>The product owner's course data (primary source, never edited).</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>data/extra_content.json</code></td>
+<td>Corrections, lesson notes and extra questions found by checking the source against the book.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>data/content-data.js</code></td>
+<td>Both JSON files wrapped for the browser (<code>tools/build-data.py</code>).</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/content.js</code></td>
+<td>Merges source and extra content into sections, lessons and questions.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/store.js</code></td>
+<td>Saves and loads the learner's state (localStorage, with an in-memory fallback).</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/engine.js</code></td>
+<td>Spaced repetition, weak-topic detection, review queue, progress %, quiz session rules.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/cases.js</code></td>
+<td>The 10 business cases, case scoring, case selection and case validation.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/config.js</code></td>
+<td><code>AI_ENDPOINT</code> and timeout (dev override via localStorage).</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/ai.js</code></td>
+<td>Asks the case generator for an AI case, validates it, falls back to a built-in case.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>worker/src/*</code></td>
+<td>Cloudflare Worker: retrieval (RAG), Gemini calls, case validation, limits.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tools/rag/*</code></td>
+<td>Course chunker, offline index builder, mock Gemini, key checker.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tools/test_ai.mjs</code></td>
+<td>57 checks of the AI path.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/stats.js</code></td>
+<td>Statistics, mistakes and case statistics derived from the state.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/export.js</code></td>
+<td>Flat tables, CSV and JSON for analysis.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>js/app.js</code></td>
+<td>Screens, navigation (hash routes), menu, events.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tools/test.js</code></td>
+<td>Automated tests of everything above except the screens.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tools/import_to_sqlite.py</code></td>
+<td>Loads an export into SQLite.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>tools/docs/*</code></td>
+<td>Generates the BPMN diagrams and the HTML version of this document.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Logic modules have no access to the screen, so they run unchanged in Node for testing.</p>
+<h3>1.2 Screens and routes</h3>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#/</code></td>
+<td>Learning Hub (course cards)</td>
+</tr>
+<tr>
+<td><code>#/lss</code></td>
+<td>Lean Six Sigma home: course progress, next lesson, smart review, sections</td>
+</tr>
+<tr>
+<td><code>#/section/:level</code></td>
+<td>Lessons of a section with progress</td>
+</tr>
+<tr>
+<td><code>#/lesson/:id</code></td>
+<td>Lesson notes, reference table, formulas, start quiz</td>
+</tr>
+<tr>
+<td><code>#/quiz</code>, <code>#/result</code></td>
+<td>Quiz session and its result</td>
+</tr>
+<tr>
+<td><code>#/cases</code>, <code>#/case</code>, <code>#/case-result</code></td>
+<td>Test my skills: list, one case, result</td>
+</tr>
+<tr>
+<td><code>#/stats</code>, <code>#/history</code>, <code>#/mistakes</code>, <code>#/export</code></td>
+<td>Statistics area (tabs)</td>
+</tr>
+</tbody>
+</table>
+<p>The hamburger menu (top left) contains Learning Hub, Course, Test my skills, Statistics, History, Mistakes (with a badge of open mistakes), Export data and Reset progress.</p>
+<h2>2. Operating principles</h2>
+<h3>2.1 Course content</h3>
+<ul>
+<li>The product owner's JSON is the primary source and is never modified. Everything that differs from it lives in <code>extra_content.json</code> and can be reverted by deleting the matching entry.</li>
+<li>Question ids are <code>&lt;lesson&gt;-q0</code> for the source question and <code>-q1</code>, <code>-q2</code>... for added ones.</li>
+<li>Result of the book check: 1 source question excluded (GB-03, ambiguous against the book), 4 lessons moved from Measure to Analyze (GB-12 to GB-15), references added or corrected for GB-18 to GB-22, GB-31 and GB-32, and 92 questions added. Totals: 31 source plus 92 added = 123 questions. Items beyond the book are labelled "Beyond the book".</li>
+<li>Lessons per section: Foundations 4, Define 3, Measure 4, Analyze 11, Improve 7, Control 3 (32 in total).</li>
+<li>Full findings: <a href="CONTENT_REVIEW.md">CONTENT_REVIEW.md</a> (copied from the Android project).</li>
+</ul>
+<h3>2.2 Spaced repetition (per question)</h3>
+<p>Every answered question sits in a Leitner box from 0 to 5.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct answer, question is due</td>
+<td>Box +1 (max 5); next review after 1, 3, 7, 14 or 30 days (box 0 means now)</td>
+</tr>
+<tr>
+<td>Correct answer, question is not yet due</td>
+<td>No box change (no credit for cramming)</td>
+</tr>
+<tr>
+<td>Wrong answer</td>
+<td>Box -2 (min 0) and due immediately; lapse counted</td>
+</tr>
+</tbody>
+</table>
+<p>Only the first attempt at a question in a session is recorded. The state keeps the last 8 results per question.</p>
+<h3>2.3 Weak-topic detection (per lesson)</h3>
+<ol>
+<li>Each answered question gets a recency-weighted accuracy: starting from the first result, <code>value = 0.6 * latest + 0.4 * value</code>.</li>
+<li>Topic accuracy is the mean over its answered questions.</li>
+<li>Weakness = <code>((1 - accuracy) * results + 0.5 * 2) / (results + 2)</code>, which pulls a topic with little data towards 0.5.</li>
+<li>A topic is <strong>weak</strong> at weakness 0.45 or higher.</li>
+</ol>
+<h3>2.4 Review queue and mixing</h3>
+<ul>
+<li>Ranking score of an answered question = 0.40 x due component + 0.35 x topic weakness + 0.20 x box gap + 0.05 x lapses. The due component is 0 if not due, else 0.6 plus 0.4 x how overdue it is (capped at one interval). Box gap = 1 - min(1, box / 3). Lapses count up to 3.</li>
+<li><strong>Smart review</strong>: top 10 by score, at most 4 per topic, filled up from the rest if the cap leaves gaps.</li>
+<li><strong>Mixed into new lessons</strong>: up to 2 questions with score of at least 0.35 from other topics, one per topic. They do not count towards passing the lesson.</li>
+</ul>
+<h3>2.5 Quiz session rules</h3>
+<p>A wrong answer is put back after two other questions and must be answered correctly before the session ends. Only first attempts count as learning data. A lesson is <strong>passed</strong> with a first-try score of at least 65% (2 of 3, or 3 of 4).</p>
+<h3>2.6 Progress</h3>
+<ul>
+<li>Lesson progress = 25% for reading the lesson (a lesson counts as read when its quiz is started) + 75% for the mean question mastery (box / 3, capped at 100%).</li>
+<li>Section progress and course progress are the means of their lessons' progress. Because mastery needs correct answers on spaced days, 100% takes several days by design.</li>
+<li>Streak: consecutive calendar days with at least one answered question or finished case.</li>
+</ul>
+<h3>2.7 Test my skills (business cases)</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Case</td>
+<td>A realistic situation, a facts table, 2 multiple-choice decisions (1 point each, with an explanation), and a written task with 5 key points and a model answer.</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>Read, decide twice (explanation shown after each), write an approach (at least 20 characters), compare with the model answer, tick the key points covered, see the result.</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>(correct decisions + ticked key points) / 7. Key points are <strong>self-assessed</strong>; the app does not grade free text.</td>
+</tr>
+<tr>
+<td>Skill areas</td>
+<td>Every decision and key point carries lesson ids (<code>tags</code>), so each attempt yields points earned and available per lesson.</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>The first unseen case in library order; once all are done, the case with the lowest latest score (older attempt first on a tie). The learner can also start any case from the list.</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Score ring, missed decisions with the reason, missed key points, and links to the matching lessons.</td>
+</tr>
+</tbody>
+</table>
+<p>The ten cases:</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Title</th>
+<th>Industry</th>
+<th>Phase</th>
+<th>Level</th>
+<th>Main tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CASE-01</td>
+<td>The afternoon discharge bottleneck</td>
+<td>Healthcare</td>
+<td>Define, Measure</td>
+<td>1</td>
+<td>Problem statement, swim lane, RACI, data collection</td>
+</tr>
+<tr>
+<td>CASE-02</td>
+<td>Complaints in the contact centre</td>
+<td>Telecommunications</td>
+<td>Measure, Analyze</td>
+<td>1</td>
+<td>Pareto, fishbone, 5 Whys, FMEA</td>
+</tr>
+<tr>
+<td>CASE-03</td>
+<td>Cereal bags that are not quite right</td>
+<td>Food manufacturing</td>
+<td>Analyze</td>
+<td>2</td>
+<td>Cp and Cpk, gage R&amp;R, control charts</td>
+</tr>
+<tr>
+<td>CASE-04</td>
+<td>Pickers who walk 7 kilometres a day</td>
+<td>Logistics</td>
+<td>Improve</td>
+<td>1</td>
+<td>Eight wastes (Motion), spaghetti diagram, 5S, kaizen</td>
+</tr>
+<tr>
+<td>CASE-05</td>
+<td>Invoices with the wrong PO number</td>
+<td>Finance</td>
+<td>Measure, Improve</td>
+<td>2</td>
+<td>FMEA (RPN), mistake-proofing, control plan</td>
+</tr>
+<tr>
+<td>CASE-06</td>
+<td>The 95-minute changeover</td>
+<td>Beverage manufacturing</td>
+<td>Improve</td>
+<td>2</td>
+<td>Takt time, quick changeover (SMED)</td>
+</tr>
+<tr>
+<td>CASE-07</td>
+<td>Claims that wait for Friday</td>
+<td>Insurance</td>
+<td>Measure, Improve</td>
+<td>2</td>
+<td>Little's Law (beyond the book), flow and pull, value stream</td>
+</tr>
+<tr>
+<td>CASE-08</td>
+<td>Three stores, three opinions about queues</td>
+<td>Retail</td>
+<td>Measure, Analyze</td>
+<td>2</td>
+<td>Voice of the customer, ANOVA</td>
+</tr>
+<tr>
+<td>CASE-09</td>
+<td>Moulded housings that are too weak</td>
+<td>Plastics manufacturing</td>
+<td>Analyze, Improve</td>
+<td>3</td>
+<td>Design of experiments</td>
+</tr>
+<tr>
+<td>CASE-10</td>
+<td>The improvement that faded away</td>
+<td>Metal components</td>
+<td>Control</td>
+<td>3</td>
+<td>Control plan, change management, standard work</td>
+</tr>
+</tbody>
+</table>
+<h3>2.8 Statistics, history and mistakes</h3>
+<ul>
+<li><strong>Statistics</strong>: course progress, lessons passed, questions answered, accuracy, streak, questions due, progress per section, weak topics, and business-case results (average score, skill areas weakest first, recurring gaps).</li>
+<li><strong>History</strong>: a chronological log of lesson quizzes, smart reviews, mistake practice and business cases (latest 500 events), with a filter.</li>
+<li><strong>Mistakes</strong>: a question is an <em>open</em> mistake when its latest first attempt was wrong, and <em>resolved</em> when it was wrong before but right last time. Each shows the correct answer, the explanation and a link to the lesson. "Practice open mistakes" starts a session of up to 10.</li>
+</ul>
+<h3>2.9 Storage and export</h3>
+<ul>
+<li>State is kept in the browser under the key <code>lss-green-belt.web.v1</code>: question states, lesson states, streak, events, answers (latest 5,000 first-try answers), case attempts and the text of AI-generated cases (<code>aiCases</code>, latest 30). If storage is blocked it is kept in memory only.</li>
+<li><strong>Export data</strong> offers one JSON file or 8 CSV files. <code>tools/import_to_sqlite.py</code> loads the JSON into SQLite (schema in <code>docs/analytics/schema.sql</code>, 9 sample queries in <code>queries.sql</code>).</li>
+<li>No personal data is collected. The product makes no network calls unless the AI case generator is configured; then only weak-topic ids and titles and recent case ids are sent.</li>
+</ul>
+<h3>2.10 AI case generation (Gemini + RAG)</h3>
+<p><code>js/ai.js</code> calls the case generator (a Cloudflare Worker) only when <code>AI_ENDPOINT</code> in <code>js/config.js</code> is set (default <code>null</code>). The request carries the learner's weak topics (id and title) and recent case ids. The Worker embeds a query, retrieves the 8 most similar course chunks (max 3 per lesson, small boost for weak lessons) from the offline index <code>data/rag-index.json</code>, asks Gemini for one case as JSON restricted to those excerpts, validates it (one retry) and returns it. The browser validates again. On any failure or a 60-second timeout, the next built-in case is used with a note. The key lives only as a Worker secret. The RAG source is course content only, not the e-book. AI cases are kept in <code>state.aiCases</code> (latest 30). Full setup and limits: <a href="AI_INTEGRATION.md">AI_INTEGRATION.md</a>.</p>
+<h2>3. User stories: AS-IS, TO-BE and changes</h2>
+<p>Each story lists the request, what the process looked like before, what it looks like now, and what changed.</p>
+<hr />
+<h3>S1. Duolingo-style Lean Six Sigma trainer (Android)</h3>
+<p><strong>Request (30 Nov 2026, translated from Lithuanian).</strong> Build a Duolingo-style Android app that helps learn LSS. The JSON file is the main information source; the e-book PDF is used to check that questions are accurate and not misleading. The app has sections, each with categories and lessons, a quiz at the end of every lesson, % progress for the whole course and for each section, and an algorithm that detects which topics are hard from the quiz answers and repeats them. Everything in English.</p>
+<p><strong>Acceptance criteria</strong></p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Requirement</th>
+<th>Where it is met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1.1</td>
+<td>JSON is the primary source</td>
+<td><code>source_content.json</code> kept unchanged</td>
+</tr>
+<tr>
+<td>R1.2</td>
+<td>Questions checked against the e-book</td>
+<td>Book check and <code>extra_content.json</code> (section 2.1)</td>
+</tr>
+<tr>
+<td>R1.3</td>
+<td>Sections, categories, lessons</td>
+<td>6 sections, 32 lessons</td>
+</tr>
+<tr>
+<td>R1.4</td>
+<td>Quiz at the end of each lesson</td>
+<td>Quiz per lesson, pass mark 65%</td>
+</tr>
+<tr>
+<td>R1.5</td>
+<td>% progress for course and section</td>
+<td>Section 2.6</td>
+</tr>
+<tr>
+<td>R1.6</td>
+<td>Weak topics detected and repeated</td>
+<td>Sections 2.2 to 2.5</td>
+</tr>
+<tr>
+<td>R1.7</td>
+<td>All in English</td>
+<td>All screens and content</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AS-IS.</strong> There was no app. The learner read the e-book and the JSON content and tested themselves ad hoc, with no record of which topics were weak. This AS-IS is inferred from the request (not observed).</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 204" width="920" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Preparing for the Green Belt exam without the app">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="920" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Preparing for the Green Belt exam without the app</text>
+<rect x="10" y="40" width="900" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="866" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L410.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,115.0 L623.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M673.0,115.0 L798.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="681.0" y="108.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M648.0,140.0 L648.0,167.5 L312.0,167.5 L312.0,145.5" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="641.0" y="157.8" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Wants to pass the</text>
+<text x="144.0" y="164.0" text-anchor="middle" fill="#1c2420">Green Belt exam</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Read the e-book and</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">the JSON study</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">content</text>
+<rect x="410.0" y="85.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="112.0" text-anchor="middle" fill="#1c2420">Test own knowledge</text>
+<text x="480.0" y="127.0" text-anchor="middle" fill="#1c2420">ad hoc</text>
+<path d="M648.0,90.0 L673.0,115.0 L648.0,140.0 L623.0,115.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M640.0,107.0 L656.0,123.0 M656.0,107.0 L640.0,123.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="642.0" y="82.0" text-anchor="end" fill="#1c2420" font-weight="600">Confident?</text>
+<circle cx="816.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="816.0" y="149.0" text-anchor="middle" fill="#1c2420">Sits the exam</text>
+</svg></div>
+<p><strong>TO-BE.</strong> The learner studies lesson by lesson. Each quiz mixes in up to two weak or due questions from earlier topics, wrong answers return within the session, and the app updates the Leitner boxes, topic weakness and progress after each quiz.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 314" width="1256" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Learning loop: lesson, quiz and progress">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Learning loop: lesson, quiz and progress</text>
+<rect x="10" y="40" width="1236" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L242.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,105.0 L396.0,105.0 L396.0,235.0 L410.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,235.0 L564.0,235.0 L564.0,105.0 L578.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,105.0 L732.0,105.0 L732.0,235.0 L746.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,235.0 L959.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M984.0,210.0 L984.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="991.0" y="161.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M1009.0,235.0 L1134.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="1017.0" y="228.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Opens a lesson</text>
+<rect x="242.0" y="75.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="102.0" text-anchor="middle" fill="#1c2420">Read the lesson</text>
+<text x="312.0" y="117.0" text-anchor="middle" fill="#1c2420">notes</text>
+<rect x="410.0" y="197.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="217.0" text-anchor="middle" fill="#1c2420">Build the quiz:</text>
+<text x="480.0" y="232.0" text-anchor="middle" fill="#1c2420">lesson questions +</text>
+<text x="480.0" y="247.0" text-anchor="middle" fill="#1c2420">up to 2 weak or due</text>
+<text x="480.0" y="262.0" text-anchor="middle" fill="#1c2420">ones</text>
+<rect x="578.0" y="67.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="87.0" text-anchor="middle" fill="#1c2420">Answer the</text>
+<text x="648.0" y="102.0" text-anchor="middle" fill="#1c2420">questions (a wrong</text>
+<text x="648.0" y="117.0" text-anchor="middle" fill="#1c2420">one returns after 2</text>
+<text x="648.0" y="132.0" text-anchor="middle" fill="#1c2420">others)</text>
+<rect x="746.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="224.5" text-anchor="middle" fill="#1c2420">Record first tries;</text>
+<text x="816.0" y="239.5" text-anchor="middle" fill="#1c2420">update boxes,</text>
+<text x="816.0" y="254.5" text-anchor="middle" fill="#1c2420">weakness, progress</text>
+<path d="M984.0,210.0 L1009.0,235.0 L984.0,260.0 L959.0,235.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M976.0,227.0 L992.0,243.0 M992.0,227.0 L976.0,243.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="978.0" y="202.0" text-anchor="end" fill="#1c2420" font-weight="600">Score 65% or more?</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Lesson passed</text>
+<circle cx="1152.0" cy="235.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="269.0" text-anchor="middle" fill="#1c2420">Retry offered</text>
+</svg></div>
+<p>The weak-topic algorithm also drives "Smart review":</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 314" width="1256" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Weak-topic detection and smart review">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Weak-topic detection and smart review</text>
+<rect x="10" y="40" width="1236" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L410.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,235.0 L564.0,235.0 L564.0,105.0 L578.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,105.0 L732.0,105.0 L732.0,235.0 L746.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,235.0 L959.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M1009.0,235.0 L1134.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="1017.0" y="228.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M984.0,210.0 L984.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="991.0" y="161.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Taps Smart review</text>
+<rect x="242.0" y="189.5" width="140" height="91" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="209.5" text-anchor="middle" fill="#1c2420">Rank answered</text>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">questions: 40%</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">overdue, 35% weak</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">topic, 20% low box,</text>
+<text x="312.0" y="269.5" text-anchor="middle" fill="#1c2420">5% lapses</text>
+<rect x="410.0" y="205.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="232.0" text-anchor="middle" fill="#1c2420">Pick 10 questions,</text>
+<text x="480.0" y="247.0" text-anchor="middle" fill="#1c2420">at most 4 per topic</text>
+<rect x="578.0" y="67.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="87.0" text-anchor="middle" fill="#1c2420">Answer the</text>
+<text x="648.0" y="102.0" text-anchor="middle" fill="#1c2420">questions (a wrong</text>
+<text x="648.0" y="117.0" text-anchor="middle" fill="#1c2420">one returns after 2</text>
+<text x="648.0" y="132.0" text-anchor="middle" fill="#1c2420">others)</text>
+<rect x="746.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="224.5" text-anchor="middle" fill="#1c2420">Update boxes: right</text>
+<text x="816.0" y="239.5" text-anchor="middle" fill="#1c2420">+1 if due, wrong -2</text>
+<text x="816.0" y="254.5" text-anchor="middle" fill="#1c2420">and due now</text>
+<path d="M984.0,210.0 L1009.0,235.0 L984.0,260.0 L959.0,235.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M976.0,227.0 L992.0,243.0 M992.0,227.0 L976.0,243.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="978.0" y="187.0" text-anchor="end" fill="#1c2420" font-weight="600">Topic weakness 0.45</text>
+<text x="978.0" y="202.0" text-anchor="end" fill="#1c2420" font-weight="600">or more?</text>
+<circle cx="1152.0" cy="235.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="269.0" text-anchor="middle" fill="#1c2420">Flagged weak: returns</text>
+<text x="1152.0" y="284.0" text-anchor="middle" fill="#1c2420">in reviews</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Next review by Leitner</text>
+<text x="1152.0" y="154.0" text-anchor="middle" fill="#1c2420">interval</text>
+</svg></div>
+<p>The content was checked against the book before use:</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 384" width="1256" height="384" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Content pipeline: source JSON verified against the book">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="384" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Content pipeline: source JSON verified against the book</text>
+<rect x="10" y="40" width="1236" height="330" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Product owner</tspan></text>
+<rect x="10" y="170" width="34" height="200" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="200" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,270.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Analyst / developer</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,270.0 L242.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,270.0 L455.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M480.0,295.0 L480.0,320.0 L578.0,320.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="473.0" y="311.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M505.0,270.0 L746.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="513.0" y="263.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M718.0,320.0 L732.0,320.0 L732.0,270.0 L746.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,270.0 L914.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M1054.0,270.0 L1074.0,270.0 L1074.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Provides the JSON and</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">the e-book</text>
+<rect x="242.0" y="239.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="259.5" text-anchor="middle" fill="#1c2420">Check all 32 answer</text>
+<text x="312.0" y="274.5" text-anchor="middle" fill="#1c2420">keys against the</text>
+<text x="312.0" y="289.5" text-anchor="middle" fill="#1c2420">book</text>
+<path d="M480.0,245.0 L505.0,270.0 L480.0,295.0 L455.0,270.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M472.0,262.0 L488.0,278.0 M488.0,262.0 L472.0,278.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="474.0" y="222.0" text-anchor="end" fill="#1c2420" font-weight="600">Conflict with the</text>
+<text x="474.0" y="237.0" text-anchor="end" fill="#1c2420" font-weight="600">book?</text>
+<rect x="578.0" y="282.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="302.0" text-anchor="middle" fill="#1c2420">Override in</text>
+<text x="648.0" y="317.0" text-anchor="middle" fill="#1c2420">extra_content.json;</text>
+<text x="648.0" y="332.0" text-anchor="middle" fill="#1c2420">log in</text>
+<text x="648.0" y="347.0" text-anchor="middle" fill="#1c2420">CONTENT_REVIEW.md</text>
+<rect x="746.0" y="232.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="252.0" text-anchor="middle" fill="#1c2420">Add 92 questions (3</text>
+<text x="816.0" y="267.0" text-anchor="middle" fill="#1c2420">to 4 per topic) and</text>
+<text x="816.0" y="282.0" text-anchor="middle" fill="#1c2420">check them against</text>
+<text x="816.0" y="297.0" text-anchor="middle" fill="#1c2420">the book</text>
+<rect x="914.0" y="232.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="984.0" y="252.0" text-anchor="middle" fill="#1c2420">Merge source and</text>
+<text x="984.0" y="267.0" text-anchor="middle" fill="#1c2420">extra content at</text>
+<text x="984.0" y="282.0" text-anchor="middle" fill="#1c2420">runtime (123</text>
+<text x="984.0" y="297.0" text-anchor="middle" fill="#1c2420">questions)</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Review notes delivered</text>
+</svg></div>
+<p><strong>What changed:</strong> from unstructured self-study to a guided course with measured progress and automatic repetition of weak topics.</p>
+<p><strong>Decisions.</strong> The source JSON was left untouched; corrections are layered on top. A draft content file written from general knowledge early in the session was discarded once the real JSON and book had been read.</p>
+<p><strong>Verification.</strong> The engine (Kotlin) compiled and passed 29 behaviour checks. <strong>(not verified)</strong> The Android screens and the Gradle build were never built or run (no Android SDK or network in the build environment); the owner was told to expect small fixes on the first Android Studio build.</p>
+<hr />
+<h3>S2. From Android to a website</h3>
+<p><strong>Request (1 Dec 2026, translated).</strong> Rebuild the app for Windows or computer instead of Android. What is the cheapest suitable option? (1) AI integration will be added to the project later. (2) It should be easy to access and show in interviews as a Business Analyst portfolio piece. Follow-up: rebuild the code as a website.</p>
+<p><strong>Decision.</strong> A static website (HTML, CSS, JavaScript): no cost to build or host, no install step, a link can be shared with an interviewer, and a server-side AI proxy can be added later. No other option was built; a detailed comparison of alternatives is not part of this record.</p>
+<p><strong>AS-IS.</strong> To run the app, the owner had to install Android Studio, build the project and run it on an Android device or emulator. It worked on Android only.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 204" width="920" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Getting the learning app running (Android)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="920" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Getting the learning app running (Android)</text>
+<rect x="10" y="40" width="900" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="866" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner / owner</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L410.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,115.0 L578.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,115.0 L798.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Wants to study or demo</text>
+<text x="144.0" y="164.0" text-anchor="middle" fill="#1c2420">the app</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Install Android</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">Studio and open the</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">project</text>
+<rect x="410.0" y="85.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="112.0" text-anchor="middle" fill="#1c2420">Sync Gradle; fix</text>
+<text x="480.0" y="127.0" text-anchor="middle" fill="#1c2420">first-build issues</text>
+<rect x="578.0" y="85.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="112.0" text-anchor="middle" fill="#1c2420">Run on an Android</text>
+<text x="648.0" y="127.0" text-anchor="middle" fill="#1c2420">device or emulator</text>
+<circle cx="816.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="816.0" y="149.0" text-anchor="middle" fill="#1c2420">Usable on Android only</text>
+</svg></div>
+<p><strong>TO-BE.</strong> The owner publishes a static folder to free hosting (or double-clicks <code>index.html</code>). Anyone opens the URL in a browser, on a computer or a phone. Progress is saved in that browser.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 314" width="920" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Getting the learning app running (static website)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="920" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Getting the learning app running (static website)</text>
+<rect x="10" y="40" width="900" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="866" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Owner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="866" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Learner /</tspan><tspan x="0" dy="1.1em">interviewer</tspan></text>
+<path d="M162.0,105.0 L242.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,105.0 L396.0,105.0 L396.0,235.0 L410.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,235.0 L578.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,235.0 L798.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Content or code</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">updated</text>
+<rect x="242.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="94.5" text-anchor="middle" fill="#1c2420">Publish the static</text>
+<text x="312.0" y="109.5" text-anchor="middle" fill="#1c2420">folder to free</text>
+<text x="312.0" y="124.5" text-anchor="middle" fill="#1c2420">hosting</text>
+<rect x="410.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="224.5" text-anchor="middle" fill="#1c2420">Open the URL in any</text>
+<text x="480.0" y="239.5" text-anchor="middle" fill="#1c2420">browser (or double-</text>
+<text x="480.0" y="254.5" text-anchor="middle" fill="#1c2420">click index.html)</text>
+<rect x="578.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="224.5" text-anchor="middle" fill="#1c2420">Study; progress is</text>
+<text x="648.0" y="239.5" text-anchor="middle" fill="#1c2420">saved in the</text>
+<text x="648.0" y="254.5" text-anchor="middle" fill="#1c2420">browser</text>
+<circle cx="816.0" cy="235.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="816.0" y="269.0" text-anchor="middle" fill="#1c2420">Works on any computer</text>
+<text x="816.0" y="284.0" text-anchor="middle" fill="#1c2420">or phone</text>
+</svg></div>
+<p><strong>What changed</strong></p>
+<ul>
+<li>The engine, content merge and statistics were re-implemented in JavaScript (<code>engine.js</code>, <code>content.js</code>, <code>stats.js</code>) with the same rules as the Kotlin version, and the same content files.</li>
+<li>Storage moved from the phone to the browser (<code>store.js</code>).</li>
+<li>A new interface (<code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code>) with light and dark themes, keyboard answers (1 to 4, Enter) and a layout that works on phones.</li>
+</ul>
+<p><strong>Verification.</strong> <code>tools/test.js</code> checks content counts, the scheduler, weak topics, progress, streaks, quiz sessions and statistics. <strong>A real defect was caught:</strong> the port made a wrongly answered question due again only after its box interval, instead of immediately; it was fixed and a test was added (see the changelog). A separate browser click-through (Playwright) covered the main flows; it is not part of the repository.</p>
+<hr />
+<h3>S3. Hamburger menu and "Test my skills" (10 business cases)</h3>
+<p><strong>Request (1 Dec 2026, sent again on 2 Dec; translated).</strong> Add a "sandwich" (hamburger) menu zone to reach another function, "Test my skills". The function would call an AI through an API to create a realistic situation that tests how well the learner can apply LSS knowledge to solve or find business problems. The AI API will come later, so instead create 10 business cases that the app presents one at a time to test how the learner uses LSS strategies.</p>
+<p><strong>AS-IS.</strong> The learner finished a lesson, answered recall multiple-choice questions and saw a score and weak topics. Applying LSS to a business problem was never tested.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 204" width="752" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Checking whether the learner can apply Lean Six Sigma">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="752" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Checking whether the learner can apply Lean Six Sigma</text>
+<rect x="10" y="40" width="732" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="698" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L410.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,115.0 L630.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Finishes a lesson</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Answer recall</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">multiple-choice</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">questions</text>
+<rect x="410.0" y="85.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="112.0" text-anchor="middle" fill="#1c2420">See the quiz score</text>
+<text x="480.0" y="127.0" text-anchor="middle" fill="#1c2420">and weak topics</text>
+<circle cx="648.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="149.0" text-anchor="middle" fill="#1c2420">Application to</text>
+<text x="648.0" y="164.0" text-anchor="middle" fill="#1c2420">business problems is</text>
+<text x="648.0" y="179.0" text-anchor="middle" fill="#1c2420">not tested</text>
+</svg></div>
+<p><strong>TO-BE.</strong> The menu leads to Test my skills. The app picks the next case (unseen first, then the weakest). The learner reads the situation, makes two scored decisions, writes an approach, compares it with a model answer, ticks the key points covered, and gets a result linked to lessons.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 314" width="1256" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Test my skills: one business case at a time">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Test my skills: one business case at a time</text>
+<rect x="10" y="40" width="1236" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L396.0,235.0 L396.0,105.0 L410.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,105.0 L578.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,105.0 L746.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,105.0 L900.0,105.0 L900.0,235.0 L914.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M1054.0,235.0 L1074.0,235.0 L1074.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Starts a case test</text>
+<rect x="242.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">Pick the next case:</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">unseen first, else</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">lowest score</text>
+<rect x="410.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="94.5" text-anchor="middle" fill="#1c2420">Read the situation;</text>
+<text x="480.0" y="109.5" text-anchor="middle" fill="#1c2420">make 2 decisions</text>
+<text x="480.0" y="124.5" text-anchor="middle" fill="#1c2420">and see why</text>
+<rect x="578.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="94.5" text-anchor="middle" fill="#1c2420">Write own approach</text>
+<text x="648.0" y="109.5" text-anchor="middle" fill="#1c2420">(at least 20</text>
+<text x="648.0" y="124.5" text-anchor="middle" fill="#1c2420">characters)</text>
+<rect x="746.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="94.5" text-anchor="middle" fill="#1c2420">Compare with the</text>
+<text x="816.0" y="109.5" text-anchor="middle" fill="#1c2420">model answer; tick</text>
+<text x="816.0" y="124.5" text-anchor="middle" fill="#1c2420">covered key points</text>
+<rect x="914.0" y="197.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="984.0" y="217.0" text-anchor="middle" fill="#1c2420">Score = (decisions</text>
+<text x="984.0" y="232.0" text-anchor="middle" fill="#1c2420">+ ticks) / 7; store</text>
+<text x="984.0" y="247.0" text-anchor="middle" fill="#1c2420">skill scores; log</text>
+<text x="984.0" y="262.0" text-anchor="middle" fill="#1c2420">event</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Result with links to</text>
+<text x="1152.0" y="154.0" text-anchor="middle" fill="#1c2420">lessons</text>
+</svg></div>
+<p><strong>What changed</strong></p>
+<ul>
+<li>New module <code>js/cases.js</code> with the ten cases (table in section 2.7), scoring and selection; a hamburger menu and the Test my skills screens in <code>app.js</code>.</li>
+<li>Case facts that are calculations were checked: Pareto share (65%), Cp/Cpk (1.11 and 0.89), RPN (336), takt time (0.5 min), Little's Law (480), 2^3 treatment combinations (8).</li>
+<li>Case content was written from the book's topics, not copied from it. <strong>(not verified)</strong> Not every key point was checked against the book page by page; the Little's Law item is outside the book and is marked so. The owner should review wording before an interview.</li>
+</ul>
+<p><strong>Limitations.</strong> Written answers are compared by the learner, not graded by the app, so the score depends on honest self-assessment.</p>
+<hr />
+<h3>S4. Statistics, history and mistakes</h3>
+<p><strong>Request (1 Dec 2026, translated).</strong> In the new menu, add a function that accumulates and shows statistics and the history of tests and mistakes.</p>
+<p><strong>AS-IS.</strong> After a quiz the learner saw only a score and progress %. Past results and wrong answers were not kept in a form the learner could browse.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 314" width="584" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: What the learner can see about past results">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="584" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">What the learner can see about past results</text>
+<rect x="10" y="40" width="564" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="530" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="530" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L402.0,235.0 L402.0,105.0 L462.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Finishes a quiz</text>
+<rect x="242.0" y="205.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="232.0" text-anchor="middle" fill="#1c2420">Show the score and</text>
+<text x="312.0" y="247.0" text-anchor="middle" fill="#1c2420">progress %</text>
+<circle cx="480.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="480.0" y="139.0" text-anchor="middle" fill="#1c2420">Wrong answers and past</text>
+<text x="480.0" y="154.0" text-anchor="middle" fill="#1c2420">results are not kept</text>
+</svg></div>
+<p><strong>TO-BE.</strong> Every finished quiz, review or case is logged and saved. The learner opens Statistics, History or Mistakes and the app derives the views from the saved data. Open mistakes can be practised directly.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1424 374" width="1424" height="374" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Statistics, history and mistakes">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1424" height="374" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Statistics, history and mistakes</text>
+<rect x="10" y="40" width="1404" height="320" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="190" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1370" height="190" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,135.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="230" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="230" width="1370" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,295.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,135.0 L222.0,135.0 L222.0,295.0 L242.0,295.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,295.0 L410.0,295.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,295.0 L564.0,295.0 L564.0,135.0 L578.0,135.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,135.0 L732.0,135.0 L732.0,295.0 L746.0,295.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,295.0 L922.5,295.0 L922.5,135.0 L959.0,135.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M984.0,110.0 L984.0,73.0 L1082.0,73.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="991.0" y="95.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M984.0,160.0 L984.0,180.0 L1302.0,180.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="977.0" y="174.0" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M1152.0,103.0 L1152.0,355.0 L312.0,355.0 L312.0,333.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="135.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="169.0" text-anchor="middle" fill="#1c2420">Finishes a quiz,</text>
+<text x="144.0" y="184.0" text-anchor="middle" fill="#1c2420">review or case</text>
+<rect x="242.0" y="257.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="277.0" text-anchor="middle" fill="#1c2420">Log event and</text>
+<text x="312.0" y="292.0" text-anchor="middle" fill="#1c2420">first-try answers;</text>
+<text x="312.0" y="307.0" text-anchor="middle" fill="#1c2420">update question</text>
+<text x="312.0" y="322.0" text-anchor="middle" fill="#1c2420">state</text>
+<rect x="410.0" y="265.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="292.0" text-anchor="middle" fill="#1c2420">Save to browser</text>
+<text x="480.0" y="307.0" text-anchor="middle" fill="#1c2420">storage</text>
+<rect x="578.0" y="105.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="132.0" text-anchor="middle" fill="#1c2420">Open Statistics,</text>
+<text x="648.0" y="147.0" text-anchor="middle" fill="#1c2420">History or Mistakes</text>
+<rect x="746.0" y="249.5" width="140" height="91" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="269.5" text-anchor="middle" fill="#1c2420">Derive views:</text>
+<text x="816.0" y="284.5" text-anchor="middle" fill="#1c2420">overview, weak</text>
+<text x="816.0" y="299.5" text-anchor="middle" fill="#1c2420">topics, history,</text>
+<text x="816.0" y="314.5" text-anchor="middle" fill="#1c2420">open and resolved</text>
+<text x="816.0" y="329.5" text-anchor="middle" fill="#1c2420">mistakes</text>
+<path d="M984.0,110.0 L1009.0,135.0 L984.0,160.0 L959.0,135.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M976.0,127.0 L992.0,143.0 M992.0,127.0 L976.0,143.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="978.0" y="102.0" text-anchor="end" fill="#1c2420" font-weight="600">Open mistakes?</text>
+<rect x="1082.0" y="43.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="1152.0" y="70.0" text-anchor="middle" fill="#1c2420">Practice open</text>
+<text x="1152.0" y="85.0" text-anchor="middle" fill="#1c2420">mistakes (up to 10)</text>
+<circle cx="1320.0" cy="180.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1320.0" y="214.0" text-anchor="middle" fill="#1c2420">Review done</text>
+</svg></div>
+<p><strong>What changed</strong></p>
+<ul>
+<li><code>stats.js</code> derives overview, per-section figures, weak topics, open and resolved mistakes, and business-case skill areas and gaps.</li>
+<li>An event log (<code>state.events</code>, latest 500) and a case-attempt record (<code>state.cases</code>).</li>
+<li>Screens: Statistics (overview), History (with filter) and Mistakes (with "Practice open mistakes").</li>
+</ul>
+<p><strong>Verification.</strong> Automated tests cover mistake classification (open to resolved after a later correct answer), overview figures and case statistics; the click-through confirmed that history persists after a reload and is cleared by Reset.</p>
+<hr />
+<h3>S5. AI hook for generated cases (prepared; superseded by S9)</h3>
+<p><strong>Request (1 Dec 2026, translated).</strong> "Test my skills" should later call an AI through an API to generate cases; the API will come later.</p>
+<p><strong>AS-IS.</strong> A fixed set of cases only; no variety or personalisation.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 204" width="584" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Choosing the next business case">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="584" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Choosing the next business case</text>
+<rect x="10" y="40" width="564" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="530" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L462.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Learner needs a case</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Show the next</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">built-in case</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">(fixed set of 10)</text>
+<circle cx="480.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="480.0" y="149.0" text-anchor="middle" fill="#1c2420">No variety or</text>
+<text x="480.0" y="164.0" text-anchor="middle" fill="#1c2420">personalisation</text>
+</svg></div>
+<p><strong>TO-BE (prepared).</strong> When an AI endpoint is configured, the app sends the learner's weak topics to a proxy. The proxy (which holds the API key) returns one case. The app validates it and falls back to a built-in case if the case is invalid, late or the call fails. Today the endpoint is not set, so the built-in cases are always used.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 444" width="1088" height="444" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: AI-ready case generation with safe fallback (AI not connected yet)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1088" height="444" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">AI-ready case generation with safe fallback (AI not connected yet)</text>
+<rect x="10" y="40" width="1068" height="390" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="260" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1034" height="260" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,170.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App (browser)</tspan></text>
+<rect x="10" y="300" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="300" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,365.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">AI proxy</tspan><tspan x="0" dy="1.1em">(later)</tspan></text>
+<path d="M162.0,170.0 L287.0,170.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M312.0,145.0 L312.0,95.0 L410.0,95.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="319.0" y="124.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M312.0,195.0 L312.0,220.0 L410.0,220.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="305.0" y="211.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M550.0,95.0 L630.0,95.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,220.0 L564.0,220.0 L564.0,365.0 L578.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,365.0 L754.5,365.0 L754.5,210.0 L791.0,210.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M816.0,185.0 L816.0,155.0 L966.0,155.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="823.0" y="174.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M816.0,235.0 L816.0,255.0 L966.0,255.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="809.0" y="249.0" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="170.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="204.0" text-anchor="middle" fill="#1c2420">Learner starts a new</text>
+<text x="144.0" y="219.0" text-anchor="middle" fill="#1c2420">case</text>
+<path d="M312.0,145.0 L337.0,170.0 L312.0,195.0 L287.0,170.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M304.0,162.0 L320.0,178.0 M320.0,162.0 L304.0,178.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="306.0" y="137.0" text-anchor="end" fill="#1c2420" font-weight="600">AI endpoint set?</text>
+<rect x="410.0" y="65.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="92.0" text-anchor="middle" fill="#1c2420">Use the next built-</text>
+<text x="480.0" y="107.0" text-anchor="middle" fill="#1c2420">in case</text>
+<rect x="410.0" y="190.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="217.0" text-anchor="middle" fill="#1c2420">Send weak topics to</text>
+<text x="480.0" y="232.0" text-anchor="middle" fill="#1c2420">the proxy</text>
+<circle cx="648.0" cy="95.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="129.0" text-anchor="middle" fill="#1c2420">Built-in case shown</text>
+<rect x="578.0" y="334.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="354.5" text-anchor="middle" fill="#1c2420">Keep the API key;</text>
+<text x="648.0" y="369.5" text-anchor="middle" fill="#1c2420">call the AI; return</text>
+<text x="648.0" y="384.5" text-anchor="middle" fill="#1c2420">one case as JSON</text>
+<path d="M816.0,185.0 L841.0,210.0 L816.0,235.0 L791.0,210.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M808.0,202.0 L824.0,218.0 M824.0,202.0 L808.0,218.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="810.0" y="177.0" text-anchor="end" fill="#1c2420" font-weight="600">Valid case, in time?</text>
+<circle cx="984.0" cy="155.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="189.0" text-anchor="middle" fill="#1c2420">AI case shown</text>
+<circle cx="984.0" cy="255.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="289.0" text-anchor="middle" fill="#1c2420">Fallback case shown</text>
+</svg></div>
+<p><strong>What changed:</strong> a case format that is validated by code (<code>cases.validate</code>), <code>js/ai.js</code> with timeout and fallback, and the guide <code>docs/AI_INTEGRATION.md</code>.</p>
+<p><strong>(not verified)</strong> No AI service or proxy exists yet, so the network path has not been run; only the fallback and the validation are tested.</p>
+<hr />
+<h3>S6. Learning Hub with four courses</h3>
+<p><strong>Request (2 Dec 2026, translated).</strong> Make the main menu "Learning Hub" with choices for courses: 1. Lean Six Sigma, 2. CompTIA Security+, 3. CompTIA Network+, 4. SQL. Courses the owner will study in the future will be available from it; LSS is available now and the others show "Coming Soon!".</p>
+<p><strong>AS-IS.</strong> The app opened directly on the Lean Six Sigma course; there was no place for other courses.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 204" width="584" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Opening the app">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="584" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Opening the app</text>
+<rect x="10" y="40" width="564" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="530" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L462.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Opens the app</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Land on the Lean</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">Six Sigma course</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">home</text>
+<circle cx="480.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="480.0" y="149.0" text-anchor="middle" fill="#1c2420">No place for other</text>
+<text x="480.0" y="164.0" text-anchor="middle" fill="#1c2420">courses</text>
+</svg></div>
+<p><strong>TO-BE.</strong> The app opens on the Learning Hub with four cards. The Lean Six Sigma card shows overall progress and opens the course. The other three cards are marked "Coming Soon!" and are not links.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 314" width="752" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Learning Hub: choosing a course">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="752" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Learning Hub: choosing a course</text>
+<rect x="10" y="40" width="732" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="698" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="698" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L418.5,235.0 L418.5,105.0 L455.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M505.0,105.0 L630.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="513.0" y="98.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M480.0,130.0 L480.0,235.0 L630.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="473.0" y="186.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Opens the app</text>
+<rect x="242.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">Show the Learning</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">Hub with 4 course</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">cards</text>
+<path d="M480.0,80.0 L505.0,105.0 L480.0,130.0 L455.0,105.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M472.0,97.0 L488.0,113.0 M488.0,97.0 L472.0,113.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="474.0" y="72.0" text-anchor="end" fill="#1c2420" font-weight="600">Course available?</text>
+<circle cx="648.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="139.0" text-anchor="middle" fill="#1c2420">Lean Six Sigma opens</text>
+<circle cx="648.0" cy="235.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="269.0" text-anchor="middle" fill="#1c2420">Coming Soon! card is</text>
+<text x="648.0" y="284.0" text-anchor="middle" fill="#1c2420">not clickable</text>
+</svg></div>
+<p><strong>What changed</strong></p>
+<ul>
+<li>Route <code>#/</code> is now the Hub; the Lean Six Sigma home moved to <code>#/lss</code> (breaking change for old bookmarks to the course home).</li>
+<li>The menu has a Learning Hub entry; Course, Test my skills, Statistics and the rest are grouped under "Lean Six Sigma". Statistics, History and Mistakes still cover Lean Six Sigma only.</li>
+<li>Page title and logo changed to Learning Hub (LH).</li>
+<li>Adding a course later means adding it to the course list in <code>app.js</code> and giving it its own content and screens.</li>
+</ul>
+<p><strong>Verification.</strong> The click-through checks the four cards, the three "Coming Soon!" chips and that only one card is a link.</p>
+<hr />
+<h3>S7. Database recommendation and data export</h3>
+<p><strong>Request (2 Dec 2026, translated).</strong> Which database would be best to keep for free on a computer or in the cloud like Google Drive, and in which format, so that analysis can be done from it? Then: "Add it" (the export).</p>
+<p><strong>Recommendation.</strong> SQLite: a single file, free, no server, readable by DB Browser for SQLite, Python, Excel or Power BI, and a real SQL database that can also serve the future SQL course. Keep the live file on the computer and use Google Drive only for backups (a database file in a synced folder, or edited from two places, can be corrupted). CSV is the simple exchange format. For syncing between devices later, a hosted database (for example Supabase or Cloudflare D1) would be needed. <strong>(not verified)</strong> The hosted options were named, not tried.</p>
+<p><strong>AS-IS.</strong> Data existed only in the browser, behind the built-in Statistics page.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 204" width="584" height="204" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: Analysing own learning data">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="584" height="204" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Analysing own learning data</text>
+<rect x="10" y="40" width="564" height="150" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="530" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner / analyst</tspan></text>
+<path d="M162.0,115.0 L242.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,115.0 L462.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Wants to analyse own</text>
+<text x="144.0" y="164.0" text-anchor="middle" fill="#1c2420">results</text>
+<rect x="242.0" y="84.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="104.5" text-anchor="middle" fill="#1c2420">Look at the built-</text>
+<text x="312.0" y="119.5" text-anchor="middle" fill="#1c2420">in Statistics page</text>
+<text x="312.0" y="134.5" text-anchor="middle" fill="#1c2420">only</text>
+<circle cx="480.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="480.0" y="149.0" text-anchor="middle" fill="#1c2420">No raw data for deeper</text>
+<text x="480.0" y="164.0" text-anchor="middle" fill="#1c2420">analysis</text>
+</svg></div>
+<p><strong>TO-BE.</strong> The app also logs every first-try answer. From Export data the learner downloads JSON or CSV, imports the JSON into SQLite with one command, and analyses it with SQL or pandas.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 444" width="1088" height="444" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Export to SQLite for analysis">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1088" height="444" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Export to SQLite for analysis</text>
+<rect x="10" y="40" width="1068" height="390" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Learner /</tspan><tspan x="0" dy="1.1em">analyst</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<rect x="10" y="300" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="300" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,365.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Local analysis</tspan><tspan x="0" dy="1.1em">tools</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L396.0,235.0 L396.0,105.0 L410.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,105.0 L564.0,105.0 L564.0,365.0 L578.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,365.0 L746.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,365.0 L906.0,365.0 L906.0,105.0 L966.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Studies: quizzes,</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">reviews, cases</text>
+<rect x="242.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">Log answers, events</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">and case attempts</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">in browser storage</text>
+<rect x="410.0" y="74.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="94.5" text-anchor="middle" fill="#1c2420">Download JSON or</text>
+<text x="480.0" y="109.5" text-anchor="middle" fill="#1c2420">CSV from Export</text>
+<text x="480.0" y="124.5" text-anchor="middle" fill="#1c2420">data</text>
+<rect x="578.0" y="334.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="354.5" text-anchor="middle" fill="#1c2420">Import into SQLite</text>
+<text x="648.0" y="369.5" text-anchor="middle" fill="#1c2420">with</text>
+<text x="648.0" y="384.5" text-anchor="middle" fill="#1c2420">import_to_sqlite.py</text>
+<rect x="746.0" y="335.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="362.0" text-anchor="middle" fill="#1c2420">Run SQL queries or</text>
+<text x="816.0" y="377.0" text-anchor="middle" fill="#1c2420">open in pandas</text>
+<circle cx="984.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="139.0" text-anchor="middle" fill="#1c2420">Insights on weak</text>
+<text x="984.0" y="154.0" text-anchor="middle" fill="#1c2420">topics and gaps</text>
+</svg></div>
+<p><strong>What changed</strong></p>
+<ul>
+<li><code>state.answers</code>: every first-try answer with time, question id, result and kind (latest 5,000). Answers given before this change are not in the log (the question states still hold their summary).</li>
+<li><code>js/export.js</code> builds 8 tables: <code>categories</code>, <code>questions</code>, <code>question_state</code>, <code>answers</code>, <code>events</code>, <code>category_progress</code>, <code>case_attempts</code>, <code>case_tag_scores</code>. CSV files carry a BOM so Excel reads them as UTF-8.</li>
+<li><code>tools/import_to_sqlite.py</code>, <code>docs/analytics/schema.sql</code> and 9 sample queries (accuracy by section, weakest lessons, hardest questions, learning curve, case skill areas, knowledge versus application gap, reviews due).</li>
+</ul>
+<p><strong>Verification.</strong> Unit tests cover the tables, CSV escaping and old saved states. An end-to-end run in a browser downloaded the JSON and a CSV, the importer loaded them into SQLite, and all 9 sample queries ran against the result.</p>
+<hr />
+<h3>S8. This documentation</h3>
+<p><strong>Request (2 Dec 2026, translated).</strong> Create documentation from this conversation that shows working principles, change logs and AS-IS to TO-BE changes, in text and in BPMN diagrams, for every story and change.</p>
+<p><strong>What was built.</strong> This document, <code>CHANGELOG.md</code>, and 18 BPMN 2.0 diagrams generated from one specification (<code>tools/docs/diagrams.py</code>) into <code>.bpmn</code> and <code>.svg</code> files, plus <code>documentation.html</code> (this document with diagrams embedded, for reading without a viewer).</p>
+<p><strong>Verification.</strong> The generator checks diagram structure (one start, at least one end, no dangling flows, labelled gateway branches), file well-formedness, that every flow reference resolves, and that nodes, labels and flows do not overlap. <code>tools/docs/check_docs.py</code> checks that every diagram is used in this document and every file path mentioned exists. <strong>(not verified)</strong> The <code>.bpmn</code> files were not opened in a BPMN modeler (no network access here); they follow BPMN 2.0 with diagram interchange and should open in bpmn.io or Camunda Modeler.</p>
+<p>To regenerate: <code>python3 tools/docs/build_bpmn.py</code>, then <code>python3 tools/docs/build_docs.py</code> (needs the <code>markdown</code> package).</p>
+<hr />
+<h3>S9. Gemini and RAG: cases generated from the course material</h3>
+<p><strong>Request (2-3 Dec 2026, translated).</strong> Integrate an LLM API and connect the learning material through RAG. First OpenAI was named; then the owner asked to switch to Google AI Studio (Gemini) because it has a free API with low limits.</p>
+<p><strong>Decisions (asked of the owner).</strong> Server part: Cloudflare Workers. RAG source: course content only. First feature: "Test my skills" cases generated from the material. Tutor chat, grading of written answers and mistake explanations were not chosen and are not built. OpenAI was dropped for the free tier.</p>
+<p><strong>AS-IS.</strong> The prepared hook of S5 (diagram S5-2): only a stub, no generator, no material linked; built-in cases only.</p>
+<p><strong>TO-BE.</strong> The generation flow is in S9-1. The index is built offline (S9-2) with the owner's own key and published with the site; the Worker retrieves from it, so the Worker needs no database.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 484" width="1256" height="484" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: AI case from course material (RAG with Gemini)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="484" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">AI case from course material (RAG with Gemini)</text>
+<rect x="10" y="40" width="1236" height="430" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="150" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,115.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App (browser)</tspan></text>
+<rect x="10" y="190" width="34" height="150" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="190" width="1202" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,265.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Case generator</tspan><tspan x="0" dy="1.1em">(Worker)</tspan></text>
+<rect x="10" y="340" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="340" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,405.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Gemini API</tspan><tspan x="0" dy="1.1em">(Google)</tspan></text>
+<path d="M162.0,115.0 L222.0,115.0 L222.0,265.0 L242.0,265.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,265.0 L396.0,265.0 L396.0,405.0 L410.0,405.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,405.0 L564.0,405.0 L564.0,265.0 L578.0,265.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,265.0 L732.0,265.0 L732.0,405.0 L746.0,405.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,405.0 L922.5,405.0 L922.5,265.0 L959.0,265.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M984.0,240.0 L984.0,115.0 L1134.0,115.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="991.0" y="181.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M1009.0,265.0 L1134.0,265.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="1017.0" y="258.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="115.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="149.0" text-anchor="middle" fill="#1c2420">Learner taps Generate</text>
+<text x="144.0" y="164.0" text-anchor="middle" fill="#1c2420">case</text>
+<rect x="242.0" y="227.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="247.0" text-anchor="middle" fill="#1c2420">Check origin, size</text>
+<text x="312.0" y="262.0" text-anchor="middle" fill="#1c2420">and rate limit;</text>
+<text x="312.0" y="277.0" text-anchor="middle" fill="#1c2420">load the course</text>
+<text x="312.0" y="292.0" text-anchor="middle" fill="#1c2420">index</text>
+<rect x="410.0" y="374.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="394.5" text-anchor="middle" fill="#1c2420">Embed the query:</text>
+<text x="480.0" y="409.5" text-anchor="middle" fill="#1c2420">weak topics +</text>
+<text x="480.0" y="424.5" text-anchor="middle" fill="#1c2420">industry</text>
+<rect x="578.0" y="234.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="254.5" text-anchor="middle" fill="#1c2420">Pick the 8 most</text>
+<text x="648.0" y="269.5" text-anchor="middle" fill="#1c2420">similar course</text>
+<text x="648.0" y="284.5" text-anchor="middle" fill="#1c2420">excerpts</text>
+<rect x="746.0" y="374.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="394.5" text-anchor="middle" fill="#1c2420">Write the case as</text>
+<text x="816.0" y="409.5" text-anchor="middle" fill="#1c2420">JSON from the</text>
+<text x="816.0" y="424.5" text-anchor="middle" fill="#1c2420">excerpts only</text>
+<path d="M984.0,240.0 L1009.0,265.0 L984.0,290.0 L959.0,265.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M976.0,257.0 L992.0,273.0 M992.0,257.0 L976.0,273.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="978.0" y="232.0" text-anchor="end" fill="#1c2420" font-weight="600">Valid case?</text>
+<circle cx="1152.0" cy="115.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="149.0" text-anchor="middle" fill="#1c2420">Case shown with lesson</text>
+<text x="1152.0" y="164.0" text-anchor="middle" fill="#1c2420">sources</text>
+<circle cx="1152.0" cy="265.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="299.0" text-anchor="middle" fill="#1c2420">Error to the app:</text>
+<text x="1152.0" y="314.0" text-anchor="middle" fill="#1c2420">built-in case and a</text>
+<text x="1152.0" y="329.0" text-anchor="middle" fill="#1c2420">note</text>
+</svg></div>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 464" width="1256" height="464" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Building the course index (offline, with your own key)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="464" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Building the course index (offline, with your own key)</text>
+<rect x="10" y="40" width="1236" height="410" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Owner</tspan></text>
+<rect x="10" y="170" width="34" height="150" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,245.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Index builder</tspan><tspan x="0" dy="1.1em">(script)</tspan></text>
+<rect x="10" y="320" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="320" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,385.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Gemini API</tspan><tspan x="0" dy="1.1em">(Google)</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,245.0 L242.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,245.0 L396.0,245.0 L396.0,385.0 L410.0,385.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,385.0 L586.5,385.0 L586.5,245.0 L623.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M648.0,270.0 L648.0,437.0 L480.0,437.0 L480.0,415.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="641.0" y="357.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes: wait, retry</text>
+<path d="M673.0,245.0 L746.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="681.0" y="238.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M886.0,245.0 L900.0,245.0 L900.0,105.0 L914.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M1054.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Course content changed</text>
+<rect x="242.0" y="214.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="234.5" text-anchor="middle" fill="#1c2420">Run build_index:</text>
+<text x="312.0" y="249.5" text-anchor="middle" fill="#1c2420">split the course</text>
+<text x="312.0" y="264.5" text-anchor="middle" fill="#1c2420">into chunks</text>
+<rect x="410.0" y="355.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="382.0" text-anchor="middle" fill="#1c2420">Embed a batch of</text>
+<text x="480.0" y="397.0" text-anchor="middle" fill="#1c2420">chunks</text>
+<path d="M648.0,220.0 L673.0,245.0 L648.0,270.0 L623.0,245.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M640.0,237.0 L656.0,253.0 M656.0,237.0 L640.0,253.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="642.0" y="212.0" text-anchor="end" fill="#1c2420" font-weight="600">Rate limit hit?</text>
+<rect x="746.0" y="215.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="242.0" text-anchor="middle" fill="#1c2420">Write data/rag-</text>
+<text x="816.0" y="257.0" text-anchor="middle" fill="#1c2420">index.json</text>
+<rect x="914.0" y="75.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="984.0" y="102.0" text-anchor="middle" fill="#1c2420">Publish the site</text>
+<text x="984.0" y="117.0" text-anchor="middle" fill="#1c2420">with the new index</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Generator uses it</text>
+<text x="1152.0" y="154.0" text-anchor="middle" fill="#1c2420">within an hour</text>
+</svg></div>
+<p><strong>What changed:</strong> <code>js/config.js</code>, <code>js/ai.js</code> (real call, validation, fallback with note), <code>aiCases</code> in the state, AI section on the Test my skills screen with lesson sources, <code>case_title</code> in the export, <code>worker/</code>, <code>tools/rag/</code>, <code>tools/test_ai.mjs</code>, a fix in <code>engine.js</code> (a wrongly answered question is due immediately).</p>
+<p><strong>Verification.</strong> <code>tools/test.js</code> (72 checks) and <code>tools/test_ai.mjs</code> (57 checks), plus a browser run against a mock Gemini server (generate, sources notice, scoring, statistics, history, export, fallback when the generator is down).</p>
+<p><strong>(not verified)</strong> Real Gemini calls, model names (<code>gemini-flash-latest</code> is an unconfirmed alias), request shapes (the client tries several), free-tier limits and data-use terms (visible only in the owner's account and Google's terms), wrangler deployment, the per-instance in-memory rate limit, and real embedding quality. Run <code>tools/rag/check_gemini.mjs</code> with your key first.</p>
+<h2>4. Traceability</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Main requirement</th>
+<th>Main files</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>Course, quizzes, progress, weak-topic repetition, English</td>
+<td><code>data/*</code>, <code>engine.js</code>, <code>content.js</code></td>
+<td><code>tools/test.js</code> (content, scheduler, weak topics, progress, sessions)</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Run on a computer, free, shareable</td>
+<td><code>index.html</code>, <code>css/</code>, <code>js/</code></td>
+<td><code>tools/test.js</code>, browser click-through</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Menu, 10 cases, one at a time</td>
+<td><code>cases.js</code>, <code>app.js</code></td>
+<td><code>tools/test.js</code> (case validity, scoring, selection)</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Statistics, history, mistakes</td>
+<td><code>stats.js</code>, <code>app.js</code></td>
+<td><code>tools/test.js</code> (stats), click-through</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>AI-ready cases (superseded by S9)</td>
+<td><code>ai.js</code>, <code>cases.validate</code></td>
+<td><code>tools/test.js</code> (validation, fallback)</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>Learning Hub, Coming Soon!</td>
+<td><code>app.js</code>, <code>index.html</code>, <code>css/styles.css</code></td>
+<td>click-through</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>Analysable data, DB advice</td>
+<td><code>export.js</code>, <code>tools/import_to_sqlite.py</code>, <code>docs/analytics/</code></td>
+<td><code>tools/test.js</code> (export), end-to-end import and queries</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>Documentation</td>
+<td><code>docs/</code>, <code>tools/docs/</code></td>
+<td>generator and <code>check_docs.py</code></td>
+</tr>
+<tr>
+<td>S9</td>
+<td>Gemini + RAG cases</td>
+<td><code>worker/</code>, <code>tools/rag/</code>, <code>ai.js</code>, <code>config.js</code></td>
+<td><code>tools/test_ai.mjs</code>, mock browser run</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Known limitations and backlog</h2>
+<ul>
+<li>The Android screens and Gradle build were never built or run.</li>
+<li>Progress lives in one browser on one device; there is no sync or login. Clearing the browser data deletes it (use Export data as a backup).</li>
+<li>Business-case written answers are self-assessed.</li>
+<li>AI generation is built but untested against real Gemini and Cloudflare; the rate limit is best effort; generated cases can contain errors; the owner must build the index with their own key. Tutor chat, AI grading and mistake explanations are backlog.</li>
+<li>Statistics, History, Mistakes and Export cover Lean Six Sigma only until further courses exist.</li>
+<li>Case content and added questions should be reviewed by the product owner against the current certification Body of Knowledge, which may differ from the book.</li>
+<li>Do not publish the e-book or long excerpts from it (copyright).</li>
+</ul><hr><section id="changelog"><h1>Changelog</h1>
+<p>Format: <a href="https://keepachangelog.com">Keep a Changelog</a>. Version numbers and dates were assigned retroactively from the working session and file timestamps (there was no release process). Each entry names the user story from <a href="PRODUCT_DOCUMENTATION.md">PRODUCT_DOCUMENTATION.md</a> and the AS-IS to TO-BE diagrams in <code>docs/bpmn/</code>.</p>
+<h2>[0.5.0] - 2026-12-03: Gemini + RAG case generation (story S9)</h2>
+<p>Diagrams: S9-1, S9-2.</p>
+<h3>Added</h3>
+<ul>
+<li>Cloudflare Worker (<code>worker/</code>): retrieval over the course index, Gemini embedding and JSON generation, validation, CORS allow-list, size, rate and daily limits.</li>
+<li><code>tools/rag/</code>: chunker, index builder, mock Gemini, <code>check_gemini.mjs</code>. <code>tools/test_ai.mjs</code> (57 checks).</li>
+<li><code>js/config.js</code>, real <code>js/ai.js</code>; "Generate a case from the course" on Test my skills with sources; <code>state.aiCases</code>; <code>case_title</code> in the export.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>OpenAI plan replaced by Google AI Studio (Gemini) because of the free tier. <code>docs/AI_INTEGRATION.md</code> rewritten.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A wrongly answered question is now due immediately (found by tests).</li>
+</ul>
+<h3>Not verified</h3>
+<ul>
+<li>Real Gemini API, wrangler deployment, free-tier limits and terms.</li>
+</ul>
+<h2>[0.4.1] - 2026-12-02: Documentation (story S8)</h2>
+<h3>Added</h3>
+<ul>
+<li><code>docs/PRODUCT_DOCUMENTATION.md</code> and <code>docs/documentation.html</code>: operating principles, stories, AS-IS and TO-BE, traceability.</li>
+<li>16 BPMN 2.0 diagrams (<code>docs/bpmn/*.bpmn</code> and <code>.svg</code>), generated by <code>tools/docs/build_bpmn.py</code> from <code>tools/docs/diagrams.py</code>.</li>
+<li><code>tools/docs/check_docs.py</code>: every diagram is used and every mentioned file exists.</li>
+</ul>
+<h2>[0.4.0] - 2026-12-02: Data export and analysis (story S7)</h2>
+<p>Diagrams: S7-1 (AS-IS), S7-2 (TO-BE).</p>
+<h3>Added</h3>
+<ul>
+<li>Answer log <code>state.answers</code> (every first-try answer, latest 5,000). Answers given before this version are not in it.</li>
+<li>Export data page: one JSON file or 8 CSV files (BOM for Excel).</li>
+<li><code>tools/import_to_sqlite.py</code>, <code>docs/analytics/schema.sql</code> and 9 sample queries in <code>queries.sql</code>.</li>
+<li>Advice: SQLite as the local analysis database; Google Drive for backups only.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Statistics tabs now include Export.</li>
+<li>Tests grew to 67 automated checks.</li>
+</ul>
+<h2>[0.3.0] - 2026-12-02: Learning Hub (story S6)</h2>
+<p>Diagrams: S6-1 (AS-IS), S6-2 (TO-BE).</p>
+<h3>Added</h3>
+<ul>
+<li>Learning Hub start page with four course cards. Lean Six Sigma is open and shows progress; CompTIA Security+, CompTIA Network+ and SQL show "Coming Soon!" and are not links.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>Breaking:</strong> the Lean Six Sigma course home moved from <code>#/</code> to <code>#/lss</code>. Old bookmarks to the course home now open the Hub.</li>
+<li>Menu regrouped (Learning Hub, then the Lean Six Sigma entries); page title and logo changed to Learning Hub (LH).</li>
+</ul>
+<h2>[0.2.0] - 2026-12-02 (work started 2026-12-01): Website, menu, business cases, statistics (stories S2 to S5)</h2>
+<p>Diagrams: S2-1, S2-2, S3-1, S3-2, S4-1, S4-2, S5-1, S5-2.</p>
+<h3>Added</h3>
+<ul>
+<li>Static website version (HTML, CSS, JavaScript, no build step), with light and dark themes and phone layout (S2).</li>
+<li>Hamburger menu and <strong>Test my skills</strong> with 10 built-in business cases, shown one at a time and scored from 2 decisions and 5 self-assessed key points (S3).</li>
+<li><strong>Statistics</strong>, <strong>History</strong> and <strong>Mistakes</strong> (open and resolved), including "Practice open mistakes" (S4).</li>
+<li><code>js/ai.js</code>: AI hook with validation, timeout and fallback; not connected (S5).</li>
+<li><code>tools/test.js</code>: automated tests of the logic.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Engine, content merge and statistics re-implemented in JavaScript with the same rules as the Android version.</li>
+<li>Storage moved from the phone to the browser (localStorage).</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A wrongly answered question became due again only after its box interval; it is now due immediately, as specified. Found by the new tests.</li>
+<li>A comment containing <code>*/</code> ended a code comment early and stopped <code>engine.js</code> from loading.</li>
+</ul>
+<h2>[0.1.0] - 2026-11-30 to 2026-12-01: Android trainer and content review (story S1)</h2>
+<p>Diagrams: S1-1 (AS-IS), S1-2, S1-3, S1-4 (TO-BE).</p>
+<h3>Added</h3>
+<ul>
+<li>Android app (Kotlin and Jetpack Compose): 6 sections, 32 lessons, a quiz per lesson, % progress for the course, sections and lessons.</li>
+<li>Weak-topic algorithm: Leitner boxes, topic weakness score, ranked smart review, mixing of weak questions into new quizzes, re-queueing of wrong answers.</li>
+<li>Content review against the e-book (<code>CONTENT_REVIEW.md</code>): 1 question excluded, 4 lessons moved to Analyze, references added or corrected, 92 questions added (123 in total). The source JSON was left unchanged.</li>
+<li>29 behaviour checks for the engine (<code>tools/engine-check/EngineCheck.kt</code>).</li>
+</ul>
+<h3>Known issues</h3>
+<ul>
+<li>The Android screens and the Gradle build were never built or run.</li>
+<li>An early content draft written from general knowledge was discarded in favour of the owner's JSON.</li>
+<li>The first compile attempt appeared to hang because of how its output was piped; the engine check harness hung once because a test answered a mixed-in question wrong on every retry. Both were fixed.</li>
+</ul></section></main></body></html>

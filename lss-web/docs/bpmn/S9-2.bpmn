@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_S9-2" targetNamespace="http://example.com/lss-learning-hub/bpmn">
+  <bpmn:collaboration id="Collab_S9-2">
+    <bpmn:participant id="Pool_S9-2" name="[TO-BE] Building the course index (offline, with your own key)" processRef="Process_S9-2"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_S9-2" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_S9-2_o" name="Owner">
+        <bpmn:flowNodeRef>N_S9-2_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-2_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-2_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_S9-2_b" name="Index builder (script)">
+        <bpmn:flowNodeRef>N_S9-2_b1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-2_gw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-2_b2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_S9-2_g" name="Gemini API (Google)">
+        <bpmn:flowNodeRef>N_S9-2_x1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="N_S9-2_s" name="Course content changed">
+      <bpmn:outgoing>Flow_S9-2_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="N_S9-2_b1" name="Run build_index: split the course into chunks">
+      <bpmn:incoming>Flow_S9-2_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-2_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S9-2_x1" name="Embed a batch of chunks">
+      <bpmn:incoming>Flow_S9-2_1</bpmn:incoming>
+      <bpmn:incoming>Flow_S9-2_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-2_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_S9-2_gw" name="Rate limit hit?">
+      <bpmn:incoming>Flow_S9-2_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-2_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_S9-2_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="N_S9-2_b2" name="Write data/rag-index.json">
+      <bpmn:incoming>Flow_S9-2_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-2_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S9-2_t2" name="Publish the site with the new index">
+      <bpmn:incoming>Flow_S9-2_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-2_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="N_S9-2_e" name="Generator uses it within an hour">
+      <bpmn:incoming>Flow_S9-2_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S9-2_0" sourceRef="N_S9-2_s" targetRef="N_S9-2_b1"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_1" sourceRef="N_S9-2_b1" targetRef="N_S9-2_x1"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_2" sourceRef="N_S9-2_x1" targetRef="N_S9-2_gw"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_3" name="Yes: wait, retry" sourceRef="N_S9-2_gw" targetRef="N_S9-2_x1"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_4" name="No" sourceRef="N_S9-2_gw" targetRef="N_S9-2_b2"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_5" sourceRef="N_S9-2_b2" targetRef="N_S9-2_t2"/>
+    <bpmn:sequenceFlow id="Flow_S9-2_6" sourceRef="N_S9-2_t2" targetRef="N_S9-2_e"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_S9-2"><bpmndi:BPMNPlane id="Plane_S9-2" bpmnElement="Collab_S9-2">
+    <bpmndi:BPMNShape id="Shape_Pool_S9-2" bpmnElement="Pool_S9-2" isHorizontal="true"><dc:Bounds x="10" y="40" width="1236" height="410"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-2_o" bpmnElement="Lane_S9-2_o" isHorizontal="true"><dc:Bounds x="44" y="40" width="1202" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-2_b" bpmnElement="Lane_S9-2_b" isHorizontal="true"><dc:Bounds x="44" y="170" width="1202" height="150"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-2_g" bpmnElement="Lane_S9-2_g" isHorizontal="true"><dc:Bounds x="44" y="320" width="1202" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_s" bpmnElement="N_S9-2_s"><dc:Bounds x="126" y="87" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_b1" bpmnElement="N_S9-2_b1"><dc:Bounds x="242" y="214" width="140" height="61"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_x1" bpmnElement="N_S9-2_x1"><dc:Bounds x="410" y="355" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_gw" bpmnElement="N_S9-2_gw" isMarkerVisible="true"><dc:Bounds x="623" y="220" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_b2" bpmnElement="N_S9-2_b2"><dc:Bounds x="746" y="215" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_t2" bpmnElement="N_S9-2_t2"><dc:Bounds x="914" y="75" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-2_e" bpmnElement="N_S9-2_e"><dc:Bounds x="1134" y="87" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_0" bpmnElement="Flow_S9-2_0"><di:waypoint x="162" y="105"/><di:waypoint x="222" y="105"/><di:waypoint x="222" y="245"/><di:waypoint x="242" y="245"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_1" bpmnElement="Flow_S9-2_1"><di:waypoint x="382" y="245"/><di:waypoint x="396" y="245"/><di:waypoint x="396" y="385"/><di:waypoint x="410" y="385"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_2" bpmnElement="Flow_S9-2_2"><di:waypoint x="550" y="385"/><di:waypoint x="586" y="385"/><di:waypoint x="586" y="245"/><di:waypoint x="623" y="245"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_3" bpmnElement="Flow_S9-2_3"><di:waypoint x="648" y="270"/><di:waypoint x="648" y="437"/><di:waypoint x="480" y="437"/><di:waypoint x="480" y="415"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_4" bpmnElement="Flow_S9-2_4"><di:waypoint x="673" y="245"/><di:waypoint x="746" y="245"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_5" bpmnElement="Flow_S9-2_5"><di:waypoint x="886" y="245"/><di:waypoint x="900" y="245"/><di:waypoint x="900" y="105"/><di:waypoint x="914" y="105"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-2_6" bpmnElement="Flow_S9-2_6"><di:waypoint x="1054" y="105"/><di:waypoint x="1134" y="105"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

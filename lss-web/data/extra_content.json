@@ -1,0 +1,470 @@
+{
+  "version": 1,
+  "about": "Companion to source_content.json. Source content is never modified; this file only (1) corrects placement/references that conflict with Gary Jing's book, (2) adds short lesson notes taken from the book, and (3) adds practice questions so every topic has 3+ questions for the adaptive review algorithm. coverage: book = fully in the book; partial = partly in the book; beyond = exam material not covered by the book.",
+  "level_overrides": {
+    "GB-12": 4, "GB-13": 4, "GB-14": 4, "GB-15": 4
+  },
+  "level_override_reason": "The book places Data Visualization (Ch. 9), SPC (Ch. 10), MSA (Ch. 11) and Capability Analysis (Ch. 12) in the Analyze phase; the source JSON lists them under Measure.",
+  "excluded_questions": {
+    "GB-03-q0": "Says Gage R&R is normally performed in Measure. The book covers MSA / gage R&R in Chapter 11 (Analyze phase), so the question is replaced by GB-03-q3."
+  },
+  "reference_overrides": {
+    "GB-18": "Gary Jing, Chapter 13, pp. 77–78 (H0/H1, alpha, p-value; Type I/II errors and power are beyond the book)",
+    "GB-19": "Gary Jing, Chapter 13, p. 78 (t-test, F-test, chi-square and regression only; other tests are beyond the book)",
+    "GB-20": "Gary Jing, Chapter 13, pp. 78–79",
+    "GB-21": "Gary Jing, Chapter 14, pp. 81–84",
+    "GB-22": "Gary Jing, Chapter 15, pp. 85–90",
+    "GB-31": "Gary Jing, Chapter 10, p. 66 (X-bar/R, I-MR, P and C charts only; other charts are beyond the book)",
+    "GB-32": "Gary Jing, Chapter 3, pp. 18–19 (hard and soft savings); Chapter 24, pp. 123–125 (report and presentation skills)"
+  },
+  "categories": {
+    "GB-01": {
+      "coverage": "book",
+      "notes": [
+        "Six Sigma was developed in the mid-1980s by Motorola and popularized by General Electric (GE).",
+        "It is three things at once: a metric (a process with ±6 standard deviations from the mean falling within specifications), a methodology, and a management philosophy.",
+        "DMAIC improves an existing product or process. Design for Six Sigma (DFSS, for example DMADV or CDOV/IDOV) designs a new one.",
+        "Original belt training: Yellow Belt ~40 hours, Green Belt ~80 hours, Black Belt ~160 hours, Master Black Belt ~240 hours."
+      ],
+      "questions": [
+        {"q": "Which roadmap is used to design a NEW product or process?", "o": ["DMAIC", "DFSS (for example DMADV or CDOV/IDOV)", "PDCA", "A3"], "a": 1, "e": "DMAIC improves existing products or processes. Design for Six Sigma (DFSS) is the framework for designing new ones."},
+        {"q": "As a measurement, a 'Six Sigma' process is one where...", "o": ["Six percent of output may be defective", "±6 standard deviations from the mean fall within the specification limits", "Six process steps are allowed", "Six improvement projects are completed per year"], "a": 1, "e": "The Six Sigma metric describes a process with ±6 standard deviations (σ) from the mean (μ) falling within specifications."}
+      ]
+    },
+    "GB-02": {
+      "coverage": "book",
+      "notes": [
+        "Lean comes from the Toyota Production System (TPS) and maximizes value by eliminating waste and improving efficiency.",
+        "The five Lean principles: identify value, map the value stream, create flow, establish pull, seek perfection.",
+        "An activity is value-added only if it transforms material or information, is done right the first time, and the customer is willing to pay for it.",
+        "The eight wastes (DOWNTIME / TIMWOODS): Defects, Overproduction, Waiting, Non-utilized talent (skills), Transportation, Inventory, Motion, Extra-processing."
+      ],
+      "questions": [
+        {"q": "Which three conditions make an activity value-added?", "o": ["It is required by regulation, documented, and audited", "It transforms material or information, is done right the first time, and the customer is willing to pay for it", "It is fast, cheap, and automated", "It is measured, standardized, and approved by management"], "a": 1, "e": "The book lists three requirements: a transformation of material or information, done right the first time, and a customer willing to pay."},
+        {"q": "An inspection is required by a regulator, but the customer would not pay for it. How is it classified?", "o": ["Value-added", "Non-value-added but necessary", "Non-value-added and removable", "Overproduction"], "a": 1, "e": "Activities that are not value-added but are required by the business or regulatory bodies are non-value-added but necessary."},
+        {"q": "Producing more, earlier, or faster than the next process requires is which waste?", "o": ["Inventory", "Overproduction", "Waiting", "Overprocessing"], "a": 1, "e": "That is the book's definition of overproduction."}
+      ]
+    },
+    "GB-03": {
+      "coverage": "book",
+      "notes": [
+        "Define: identify the gap, assign the belt, set scope and boundary, determine customer requirements, assign the team, establish the project charter.",
+        "Measure: process maps and value stream maps, determine KPIVs and KPOVs, root cause analysis, FMEA.",
+        "Analyze: process stability (SPC), measurement system analysis, capability analysis, hypothesis testing, correlation and regression.",
+        "Improve: lean process optimization, pilot the new process, confirm results, update the VSM.",
+        "Control: implement error proofing and SPC, verify long-term capability, implement the control plan, update the FMEA, return the process to its owner.",
+        "In practice the phases cluster into two main stages, DMA and IC, with many iteration loops inside each."
+      ],
+      "questions": [
+        {"q": "Which activity belongs to the Control phase of the book's DMAIC roadmap?", "o": ["Establish the project charter", "Draw a SIPOC map", "Return the process to its owner", "Determine customer requirements"], "a": 2, "e": "Returning the process to its owner (with the control plan and updated FMEA) is a Control phase activity."},
+        {"q": "In practice, DMAIC phases tend to cluster into which two main stages?", "o": ["DM and AIC", "DMA and IC", "D and MAIC", "DMAI and C"], "a": 1, "e": "The book notes that phases cluster into DMA and IC, with many iteration loops within each stage."},
+        {"q": "In which DMAIC phase does the book cover Measurement System Analysis (gage R&R)?", "o": ["Define", "Measure", "Analyze", "Control"], "a": 2, "e": "MSA is Chapter 11, in the Analyze phase. Measure and Analyze activities are mingled in iteration loops, but the book places MSA in Analyze."}
+      ]
+    },
+    "GB-04": {
+      "coverage": "partial",
+      "notes": [
+        "VOC is customers' needs, expectations, preferences and perceptions. The book argues it should really be the voice of the stakeholder (VOS).",
+        "KPIV = key process input variable. KPOV = key process output variable. Outputs depend on inputs: Y = f(X).",
+        "CTQ, CTD and CTX mean critical to quality, delivery, or something.",
+        "DPU, DPO, DPMO, FTY and RTY are standard Six Sigma metrics but are not covered in the book. Check your exam provider's Body of Knowledge."
+      ],
+      "questions": [
+        {"q": "50 units contain 15 defects in total. What is the DPU (defects per unit)?", "o": ["0.30", "3.33", "15", "750"], "a": 0, "e": "DPU = Defects / Units = 15 / 50 = 0.30. (Beyond the book.)"},
+        {"q": "Three process steps have first-time yields of 0.90, 0.80 and 0.50. What is the RTY?", "o": ["0.73", "0.36", "0.50", "2.20"], "a": 1, "e": "RTY multiplies the step yields: 0.90 × 0.80 × 0.50 = 0.36. (Beyond the book.)"},
+        {"q": "In this book's terms, what do KPIV and KPOV stand for?", "o": ["Key process input variable / Key process output variable", "Key performance indicator value / Key production output value", "Key product inspection variable / Key product outcome variable", "Known process input variance / Known process output variance"], "a": 0, "e": "KPIV is the key process input variable and KPOV the key process output variable (see the book's acronym list)."}
+      ]
+    },
+    "GB-05": {
+      "coverage": "book",
+      "notes": [
+        "Project selection has three steps: mining, scoping and prioritization.",
+        "A Six Sigma project has a gap between current and required performance, causes that are not clearly understood, and a solution that is not predetermined.",
+        "Be SMART. Span of control (full authority, high impact, low cost) is the ideal scope; sphere of influence (medium impact and cost) is acceptable; out of reach (no influence, low impact, high cost) is not.",
+        "Typical cycles: kaizen event under one week; Yellow/Green Belt project one to three months; Black Belt/Master Black Belt project three to six months.",
+        "ROI is the key to prioritization. The impact–effort desirability matrix is a good ROI tool."
+      ],
+      "questions": [
+        {"q": "How long is a typical Yellow Belt / Green Belt project cycle in the book?", "o": ["Less than one week", "One to three months", "Three to six months", "One to two years"], "a": 1, "e": "YB/GB projects are small or tactical projects with a medium cycle of one to three months."},
+        {"q": "Which scope does the book call the 'span of control'?", "o": ["No influence, low impact, high cost", "Influence, medium impact, medium cost", "Full authority, high impact, low cost", "Sponsor authority, high impact, high cost"], "a": 2, "e": "The span of control is the ideal scope: full authority, high impact, low cost."},
+        {"q": "Which condition characterizes a Six Sigma 'project'?", "o": ["The solution is already known", "The causes of the problem are not clearly understood", "There is no gap between current and required performance", "The scope extends beyond the organization"], "a": 1, "e": "A sigma project has a performance gap, unclear causes, and a solution that is not predetermined."}
+      ]
+    },
+    "GB-06": {
+      "coverage": "book",
+      "notes": [
+        "A good problem statement says WHAT is wrong, HOW it is wrong (quantified), WHERE and WHEN it happens, and WHY it is a problem (business impact). It must not mention causes or solutions.",
+        "Objective template: reduce or increase {metric} from {baseline} to {goal} by {time frame} as measured by {measurement system}.",
+        "The primary metric is the yardstick of success. The secondary (consequential) metric is the conscience that tracks possible negative consequences.",
+        "Define what is included and excluded in the scope to prevent scope creep."
+      ],
+      "questions": [
+        {"q": "Which element must a good problem statement NOT contain?", "o": ["A quantified gap", "Where and when the problem happens", "Why it matters to the business", "The suspected root cause and a proposed solution"], "a": 3, "e": "A problem statement should not mention any causes or solutions."},
+        {"q": "What is the purpose of the secondary (consequential) metric?", "o": ["It replaces the primary metric", "It tracks potentially negative consequences of achieving the primary metric", "It sets the project timeline", "It calculates ROI"], "a": 1, "e": "The secondary metric is the 'conscience' that keeps you honest, for example headcount or customer satisfaction."},
+        {"q": "What does a clearly defined scope (included and excluded) help prevent?", "o": ["Scope creep", "Statistical error", "Process variation", "Measurement bias"], "a": 0, "e": "A clear scope definition helps prevent scope creep."}
+      ]
+    },
+    "GB-07": {
+      "coverage": "book",
+      "notes": [
+        "A typical LSS team has five to seven people and is cross-functional. TEAM = Together Everyone Achieves More.",
+        "Teams go through four phases: Forming, Storming, Norming, Performing.",
+        "Interest–influence matrix: high/high = key player, manage closely; high influence/low interest = keep satisfied; low influence/high interest = keep informed; low/low = monitor.",
+        "RACI = Responsible, Accountable, Consulted, Informed.",
+        "To deal with resistance to change, identify a burning platform (the reason for change) and WIIFM (what's in it for me)."
+      ],
+      "questions": [
+        {"q": "Team members push against boundaries and conflict emerges. Which team phase is this?", "o": ["Forming", "Storming", "Norming", "Performing"], "a": 1, "e": "In Storming members experience obstacles and conflict; leaders help by resolving conflicts and making time for dialogue."},
+        {"q": "In a RACI chart, who is ultimately answerable if the task is not completed?", "o": ["Responsible", "Consulted", "Informed", "Accountable"], "a": 3, "e": "The Accountable person may not do the task but is ultimately answerable if it is not completed."},
+        {"q": "What does the WIIFM tactic help address?", "o": ["Resistance to change, by linking the change to personal self-interest", "Process capability", "Measurement error", "Inventory levels"], "a": 0, "e": "WIIFM identifies the personal-level connection or impact of a change to reduce resistance."}
+      ]
+    },
+    "GB-08": {
+      "coverage": "book",
+      "notes": [
+        "External customers receive and pay for the output; internal customers are the next step in the process; stakeholders affect or are affected by the project.",
+        "Start by identifying what is needed and what already exists (secondary/reactive data), then collect primary/proactive data to bridge the gaps.",
+        "Secondary/reactive: complaints, returns, warranty claims, service calls, net promoter score. Primary/proactive: surveys, interviews, focus groups, point-of-use observation.",
+        "Gemba means 'the real place'. A gemba walk can reveal insights other channels miss."
+      ],
+      "questions": [
+        {"q": "Customer complaints, product returns and warranty claims are examples of which kind of data?", "o": ["Primary / proactive data", "Secondary / reactive data", "Simulated data", "Control-chart data"], "a": 1, "e": "They already exist, so they are secondary (reactive) data."},
+        {"q": "What does 'gemba' mean?", "o": ["Mistake proofing", "The real (actual) place where work happens", "A type of waste", "Takt time"], "a": 1, "e": "Gemba is Japanese for 'the real place' or 'the actual place'."},
+        {"q": "Why might VOC more accurately be called VOS (voice of the stakeholder)?", "o": ["Stakeholders' interests must also be considered or the project can fail", "Suppliers pay for the product", "VOC only applies to internal customers", "VOS is an ISO term"], "a": 0, "e": "The book says stakeholders' interests need to be considered as well; otherwise they can cause the project to fail."}
+      ]
+    },
+    "GB-09": {
+      "coverage": "book",
+      "notes": [
+        "A process map is always a simplified version of reality. There are three versions of a process: what you think it is, what it actually is (current state), and what it should be (future state).",
+        "SIPOC documents Suppliers, Inputs, the Process, Outputs and Customers.",
+        "A swim lane map arranges steps in lanes by function or responsibility so it is clear who does what.",
+        "A VSM shows material and information flow from order to delivery, with VA and NVA steps. Outputs include takt time and lead time.",
+        "A spaghetti diagram shows the routes of information, materials or people in a workspace."
+      ],
+      "questions": [
+        {"q": "Which map arranges process steps in lanes by function or responsibility?", "o": ["Spaghetti diagram", "Swim lane map", "Pareto chart", "Histogram"], "a": 1, "e": "A swim lane map adds a dimension that arranges steps in lanes by function or responsibility."},
+        {"q": "What does a spaghetti diagram illustrate?", "o": ["The routes of materials, people or information in a workspace", "Statistical significance", "Control limits", "Process capability"], "a": 0, "e": "It shows travel routes, distances and repeated movement in a workspace layout."},
+        {"q": "Which are the three versions of a process the book describes?", "o": ["What you think it is, what it actually is, what it should be", "Past, present and future budgets", "Design, build and test", "Supplier, customer and stakeholder views"], "a": 0, "e": "The book lists: what you think it is, what it actually is (current state), and what it should be (future state)."}
+      ]
+    },
+    "GB-10": {
+      "coverage": "book",
+      "notes": [
+        "A 'root cause' is subjectively chosen: it is what is chosen to be, not born to be. The goal is the leverage point with low cost and high return (ROI).",
+        "Pareto principle: about 80% of the problems come from about 20% of the contributing factors.",
+        "Five RCA techniques from simple to complex: is/is-not (zoom in), 5 Whys (go deep), fishbone (go broad), root cause tree (go complex), cause–effect (X–Y) matrix.",
+        "Fishbone categories: 5Ms + E (Man, Machine, Method, Material, Measurement, Environment) for products; 4Ps + M&E for transactional processes."
+      ],
+      "questions": [
+        {"q": "Which RCA tool is described as good for studying ONE primary effect and searching broadly?", "o": ["5 Whys", "Fishbone (Ishikawa) diagram", "Run chart", "Control chart"], "a": 1, "e": "The fishbone diagram is suited to search broadly but not deeply."},
+        {"q": "Where does the book say to stop a chain of 'whys'?", "o": ["Always at the fifth why", "At the very first cause found", "At the leverage point with low cost and high return", "When the team stops discussing"], "a": 2, "e": "The trick is not to find the 'true' root cause but the leverage point that benefits the problem the most: low cost, high return."},
+        {"q": "In a C-E matrix the output importance weights are 10, 6, 9 and 8. A cause scores 8, 6, 8 and 8 against those outputs. What is its total impact?", "o": ["30", "180", "252", "646"], "a": 2, "e": "Total impact = 8×10 + 6×6 + 8×9 + 8×8 = 252, the weighted sum used to prioritize causes."}
+      ]
+    },
+    "GB-11": {
+      "coverage": "book",
+      "notes": [
+        "FMEA steps: define the scope, identify failure modes, rate Severity, Occurrence and Detection (1–10), calculate RPN = S × O × D, prioritize actions, develop action plans.",
+        "For Detection, easy detection gets a LOW rating, which new users often overlook.",
+        "Prevention controls affect Occurrence (O). Detection controls affect Detection (D).",
+        "The most important FMEA component is the failure modes; second is the countermeasures; third is the RPN. RPN alone is not sufficient to direct actions.",
+        "FMEA-lite uses simple High/Medium/Low triage when data are lacking."
+      ],
+      "questions": [
+        {"q": "In FMEA, a LOW Detection rating means the failure is...", "o": ["Easy to detect", "Hard to detect", "Very severe", "Very frequent"], "a": 0, "e": "Easy detection gets a low rating, which may be overlooked by new users."},
+        {"q": "A control that prevents a failure from occurring mainly affects which rating?", "o": ["Severity", "Occurrence", "Detection", "RPN threshold"], "a": 1, "e": "Prevention focuses on preventing the failure from occurring, affecting Occurrence (O)."},
+        {"q": "Which FMEA component does the book call the MOST important?", "o": ["The RPN threshold", "The failure modes (concerns)", "The FMEA form layout", "The sign-off date"], "a": 1, "e": "Identify potential failures as thoroughly and completely as possible; countermeasures are second and RPN third."}
+      ]
+    },
+    "GB-12": {
+      "coverage": "book",
+      "notes": [
+        "Graphical analysis is the first data analysis every LSS project runs. Four dimensions: distributions, trends, relationships and priorities.",
+        "Distribution tools (dot plot, histogram, box plot) show center, spread and shape.",
+        "The center line of a box plot is the median, not the mean.",
+        "A run chart tests for clusters, mixtures, trends and oscillations (significant when p < 0.05).",
+        "A Pareto chart sorts categories by frequency: about 20% of the causes are responsible for 80% of the problems."
+      ],
+      "questions": [
+        {"q": "The center line of a box plot is the...", "o": ["Mean", "Median", "Mode", "Range"], "a": 1, "e": "The center line of the box plot is the median, not the mean."},
+        {"q": "Which are the four dimensions for studying data visually?", "o": ["Distributions, trends, relationships, priorities", "Mean, median, mode, range", "Inputs, outputs, suppliers, customers", "Define, measure, analyze, control"], "a": 0, "e": "Table 9.1 groups graphical tools into distributions, trends, relationships and priorities."},
+        {"q": "A run chart pattern showing a sustained drift up or down is called...", "o": ["A cluster", "A mixture", "A trend", "An oscillation"], "a": 2, "e": "A trend is a sustained drift, for example from tool wear."}
+      ]
+    },
+    "GB-13": {
+      "coverage": "book",
+      "notes": [
+        "Common-cause (noise) variation is produced by the process itself. A process with only noise is in control, stable and predictable. Special-cause (signal) variation comes from unique disturbances.",
+        "Control limits are the center line ± 3 standard deviations (UCL/LCL). With only common causes about 99.7% of points fall inside them.",
+        "Two big mistakes: putting specification limits on a control chart, and treating UCL/LCL as USL/LSL. Control limits come from process data; specification limits come from the customer.",
+        "Special-cause rules include: one point outside 3σ; two of three outside 2σ; four of five outside 1σ; eight in a row on one side of the center line; six in a row increasing or decreasing; a repeating pattern."
+      ],
+      "questions": [
+        {"q": "A process that shows only common-cause variation is considered...", "o": ["Out of control", "In control, stable and predictable", "Automatically capable", "Biased"], "a": 1, "e": "Only noise means the process is in control, stable and predictable (not necessarily capable)."},
+        {"q": "Which is one of the 'two big control chart mistakes'?", "o": ["Using 3-sigma limits", "Putting specification limits on a control chart", "Plotting data in time order", "Using subgroups"], "a": 1, "e": "Putting spec limits on a control chart, or treating UCL/LCL as USL/LSL, turns it into an inspection tool."},
+        {"q": "Which situation breaks a control chart rule listed in the book?", "o": ["Eight consecutive points on one side of the center line", "Two consecutive points close to the center line", "Points alternating randomly around the center line", "One point exactly on the center line"], "a": 0, "e": "Eight consecutive points on one side of the center line signals a special cause and must be investigated."}
+      ]
+    },
+    "GB-14": {
+      "coverage": "book",
+      "notes": [
+        "MSA assesses accuracy, precision, linearity and stability. Precision is usually the biggest challenge and is measured by gage R&R.",
+        "Accuracy: closeness to the standard that was measured (calibration). Bias is measured value minus the known value. Precision: variation within repeated measurements.",
+        "Repeatability = variation when nothing has changed. Reproducibility = variation when something has changed, most typically the operator.",
+        "Guidelines: P/T or % study var: under 10% good, 10–30% acceptable, over 30% unacceptable. % R&R (% contribution): under 1% good, 1–9% acceptable, over 9% unacceptable. Number of distinct categories: 5 or more is good."
+      ],
+      "questions": [
+        {"q": "Accuracy describes how close measurements are to...", "o": ["Each other when repeated", "The standard that was measured", "The process mean", "The control limits"], "a": 1, "e": "Accuracy is closeness to the standard and is assessed through calibration; precision is variation within repeated measurements."},
+        {"q": "What number of distinct categories does the book consider good?", "o": ["At least 2", "At least 3", "5 or more", "Exactly 10"], "a": 2, "e": "For the number of distinct categories, 5 or more is good."},
+        {"q": "Per the book, which % R&R (% contribution / %VarComp) value is considered 'good'?", "o": ["Less than 1%", "Between 1% and 9%", "Between 10% and 30%", "Greater than 30%"], "a": 0, "e": "Less than 1% is good, 1–9% is acceptable, and over 9% is unacceptable."}
+      ]
+    },
+    "GB-15": {
+      "coverage": "book",
+      "notes": [
+        "Cp = (USL − LSL) / (6σ) is the 'entitlement' performance if the process is centered. Cp ≥ 1.3 is commonly expected.",
+        "Cpk takes the worse side: min[(USL − mean)/3σ, (mean − LSL)/3σ]. Cp can never be lower than Cpk. Cp = Cpk means on target; Cp > Cpk means off target.",
+        "Short-term: Cp and Cpk. Long-term: Pp and Ppk (same calculation using long-term standard deviation).",
+        "Z is the number of standard deviations between the mean and the spec limit (the sigma level). When no data are available the typical long-term shift is 1.5 sigma."
+      ],
+      "questions": [
+        {"q": "Which pair of indices describes LONG-term process performance?", "o": ["Cp and Cpk", "Pp and Ppk", "DPU and DPO", "R and R²"], "a": 1, "e": "Pp and Ppk use the long-term standard deviation; Cp and Cpk are short-term."},
+        {"q": "USL = 10, LSL = 4 and σ = 0.5. What is Cp?", "o": ["1.0", "1.5", "2.0", "3.0"], "a": 2, "e": "Cp = (10 − 4) / (6 × 0.5) = 2.0."},
+        {"q": "The book says Cp can never be lower than which index?", "o": ["Pp", "Cpk", "Z", "R²"], "a": 1, "e": "Cp is the best case if centered, so Cp ≥ Cpk always."}
+      ]
+    },
+    "GB-16": {
+      "coverage": "partial",
+      "notes": [
+        "The 1, 2 and 3 sigma ranges of a normal distribution cover about 68%, 95% and 99.7% of the data (book, Chapter 12).",
+        "Z = (X − μ) / σ: the number of standard deviations an observation lies from the mean.",
+        "Central Limit Theorem (beyond the book): sample means tend toward a normal distribution as the sample size grows.",
+        "Probability distributions and confidence intervals are not covered in depth by the book. Check your exam provider's Body of Knowledge."
+      ],
+      "questions": [
+        {"q": "A value is 12, the mean is 10 and σ is 2. What is the Z-score?", "o": ["0.5", "1", "2", "6"], "a": 1, "e": "Z = (12 − 10) / 2 = 1."},
+        {"q": "About what percentage of normally distributed data falls within ±3 standard deviations?", "o": ["68%", "95%", "99.7%", "50%"], "a": 2, "e": "About 99.7% falls within three standard deviations."},
+        {"q": "The Central Limit Theorem says the distribution of sample means tends toward which shape as n grows?", "o": ["Uniform", "Normal", "Skewed", "Bimodal"], "a": 1, "e": "Sample means approach a normal distribution as sample size increases. (Beyond the book.)"}
+      ]
+    },
+    "GB-17": {
+      "coverage": "beyond",
+      "notes": [
+        "A population is everything of interest; a sample is the subset you actually measure.",
+        "Random sampling gives each element a known chance of selection; stratified sampling samples within subgroups; convenience sampling is easy but risks bias.",
+        "Before any statistical analysis the book recommends a sanity check of the raw data for errors and unexpected values.",
+        "Sampling theory is mostly outside the scope of the book. Verify against your exam provider's Body of Knowledge."
+      ],
+      "questions": [
+        {"q": "Surveying only the people who are easiest to reach is an example of...", "o": ["Stratified sampling", "Random sampling", "Convenience sampling, which risks bias", "Systematic sampling"], "a": 2, "e": "Convenience sampling is easy but prone to sampling bias."},
+        {"q": "Stratified sampling means...", "o": ["Selecting the first n items", "Dividing the population into subgroups and sampling from each", "Sampling only extreme values", "Measuring the whole population"], "a": 1, "e": "Strata are subgroups; sampling within each helps represent the whole population."}
+      ]
+    },
+    "GB-18": {
+      "coverage": "partial",
+      "notes": [
+        "H0 (null) = no effect or difference, the status quo. H1 (alternative) = there is an effect or difference.",
+        "The significance level α is the probability threshold for rejecting the null hypothesis, commonly 0.05. Reject H0 when p < α.",
+        "The p-value is the probability of observing the data, or something more extreme, if the null hypothesis is true.",
+        "Type I and Type II errors and statistical power are exam topics that the book does not detail."
+      ],
+      "questions": [
+        {"q": "p = 0.20 and α = 0.05. What is the decision?", "o": ["Reject H0", "Fail to reject H0", "Prove H0 is true", "Accept H1"], "a": 1, "e": "p is larger than α, so there is not enough evidence to reject the null hypothesis."},
+        {"q": "In the book's definition, the significance level α is...", "o": ["The probability threshold for rejecting the null hypothesis", "The sample size", "The effect size", "The test statistic"], "a": 0, "e": "α is the probability threshold for rejecting the null hypothesis, commonly set at 0.05."},
+        {"q": "Rejecting a null hypothesis that is actually true is called a...", "o": ["Type I error", "Type II error", "Statistical power", "Confidence level"], "a": 0, "e": "A Type I error is a false positive. (Beyond the book.)"}
+      ]
+    },
+    "GB-19": {
+      "coverage": "partial",
+      "notes": [
+        "The book names four tests: t-test (compare the means of two groups, or a mean against a known value), F-test (compare variances), chi-square (relationships between categorical variables), regression (relationships between continuous variables).",
+        "Choose the test by whether the input (X) and output (Y) are discrete or continuous.",
+        "Paired t-tests, Mann–Whitney and Kruskal–Wallis are standard exam topics beyond the book."
+      ],
+      "questions": [
+        {"q": "Which test examines the relationship between two categorical variables?", "o": ["Chi-square test", "One-sample t-test", "F-test", "Regression"], "a": 0, "e": "The chi-square test tests the relationships between categorical variables."},
+        {"q": "Which test compares the variances of two samples?", "o": ["t-test", "F-test", "Chi-square test", "Regression"], "a": 1, "e": "The F-test compares the variances of two samples or the ratio of variances between multiple samples."},
+        {"q": "The same 20 workers are timed before and after a training. Which test fits best?", "o": ["Two-sample t-test", "Chi-square test", "Paired t-test", "F-test"], "a": 2, "e": "Before-and-after measurements on the same subjects are paired. (Beyond the book.)"}
+      ]
+    },
+    "GB-20": {
+      "coverage": "book",
+      "notes": [
+        "ANOVA compares the means of two or more groups to see whether at least one group's mean is significantly different.",
+        "One-way ANOVA uses one factor. Two-way ANOVA uses two factors and assesses main effects and the interaction effect.",
+        "F = MS_factor / MS_error, the ratio of between-group to within-group variability. SS_total = SS_factor + SS_error. A large F suggests real differences between means.",
+        "Applications: identify which machines, shifts or processes contribute most to variability."
+      ],
+      "questions": [
+        {"q": "The ANOVA F-statistic is the ratio of...", "o": ["Within-group to total variability", "Between-group variability to within-group variability", "Mean to median", "Variance to range"], "a": 1, "e": "F = MS_factor / MS_error = between-group variability / within-group variability."},
+        {"q": "What can two-way ANOVA assess that one-way ANOVA cannot?", "o": ["The interaction effect between two factors", "Measurement bias", "Process capability", "Control limits"], "a": 0, "e": "Two-way ANOVA involves two factors and can assess both main effects and the interaction effect."}
+      ]
+    },
+    "GB-21": {
+      "coverage": "book",
+      "notes": [
+        "The correlation coefficient r ranges from −1 to +1: r < 0 negative, r ≈ 0 no linear relationship, r > 0 positive.",
+        "Simple linear regression: Y = a + bX, where a is the intercept (Y when X = 0) and b is the slope (change in Y for a one-unit change in X).",
+        "R² = r² is the proportion of variance in Y explained by the predictor(s). Above 90% is strong; above 60% is a usable model.",
+        "Residuals are the differences between observed and predicted values."
+      ],
+      "questions": [
+        {"q": "In Y = a + bX, what does b represent?", "o": ["The intercept", "The estimated slope: change in Y for a one-unit change in X", "The residual", "The p-value"], "a": 1, "e": "b is the estimated slope; a is the intercept."},
+        {"q": "R² = 0.81 means...", "o": ["81% of the variance in Y is explained by the model", "The correlation is 81%", "Y rises by 81%", "p = 0.81"], "a": 0, "e": "R² is the proportion of variance in the dependent variable explained by the independent variable(s)."},
+        {"q": "By the book's guidance, an R² above which value indicates a usable model?", "o": ["10%", "30%", "60%", "99%"], "a": 2, "e": "Greater than 60% indicates a usable model; greater than 90% a strong one."}
+      ]
+    },
+    "GB-22": {
+      "coverage": "book",
+      "notes": [
+        "OFAT changes one factor at a time and cannot estimate interactions. DOE changes several factors at once through a designed structure.",
+        "A full factorial has (#levels)^(#factors) treatment combinations, for example 2³ = 8.",
+        "Sequential DOE: screening (broad and shallow) → full factorial → response surface (deep in the sweet spot).",
+        "Control factors are actively changed in the experiment; noise factors affect the response but are not actively controlled."
+      ],
+      "questions": [
+        {"q": "How many treatment combinations are in a 2³ full factorial?", "o": ["3", "6", "8", "9"], "a": 2, "e": "#treatment combinations = (#levels)^(#factors) = 2³ = 8."},
+        {"q": "What is a serious drawback of one-factor-at-a-time (OFAT) testing?", "o": ["It cannot estimate interactions", "It needs too many factors", "It requires special software", "It uses noise factors only"], "a": 0, "e": "OFAT is intuitive but inefficient and cannot estimate interactions."},
+        {"q": "What is a screening DOE used for?", "o": ["Optimizing the response in a sweet spot", "Narrowing the field of variables under assessment", "Measuring gage error", "Replacing control charts"], "a": 1, "e": "A screening DOE narrows the field of variables before full factorial and response surface designs."}
+      ]
+    },
+    "GB-23": {
+      "coverage": "book",
+      "notes": [
+        "Kaizen means 'change for the better' (continuous improvement). Five principles: know your customer, let it flow, go to gemba, empower people, be transparent.",
+        "Spot (point) kaizen: one to two days of implementation, three to five people. Kaizen event: three to a maximum of five consecutive days, five to seven people. Kaizen project: longer Measure phase, Green/Black Belt tools.",
+        "PDCA is the Plan, Do, Check, Act improvement cycle.",
+        "Event cadence: sponsor kick-off, a daily GO-team meeting, a daily progress review, and a small celebration at the end."
+      ],
+      "questions": [
+        {"q": "How many consecutive days of implementation does a kaizen event have?", "o": ["One to two days", "Three to a maximum of five days", "Two weeks", "Three months"], "a": 1, "e": "A kaizen event has three to a maximum of five consecutive days of implementation."},
+        {"q": "Which is one of the five kaizen principles in the book?", "o": ["Maximize batch size", "Go to gemba", "Inspect at end of line", "Buy more inventory"], "a": 1, "e": "The principles are: know your customer, let it flow, go to gemba, empower people, be transparent."},
+        {"q": "PDCA stands for...", "o": ["Plan, Do, Check, Act", "Prepare, Deliver, Control, Audit", "Plan, Define, Calculate, Approve", "Prevent, Detect, Correct, Act"], "a": 0, "e": "PDCA is the plan, do, check, act improvement cycle."}
+      ]
+    },
+    "GB-24": {
+      "coverage": "book",
+      "notes": [
+        "5S: Sort, Store (set in order), Shine, Standardize, Sustain. Sometimes safety is added to make 6S.",
+        "Sort separates needed from unneeded items. Standardize defines standards to maintain an organized workplace. Sustain makes 5S a culture of daily discipline.",
+        "A visual display shows history and status. A visual control displays abnormalities so everyone can act, providing fail-safe processes."
+      ],
+      "questions": [
+        {"q": "Which 5S step defines standards to maintain an organized workplace?", "o": ["Sort", "Shine", "Standardize", "Sustain"], "a": 2, "e": "Standardize defines the standards that maintain the organized workplace."},
+        {"q": "What distinguishes a visual CONTROL from a visual display?", "o": ["It only shows history", "It displays abnormalities so everyone can act on them", "It is only for managers", "It replaces 5S"], "a": 1, "e": "A visual control provides current information that can be acted upon; a display shows history and status."},
+        {"q": "When safety is added to 5S, the system is sometimes called...", "o": ["4S", "6S", "7S", "8S"], "a": 1, "e": "Sometimes safety is added to become 6S."}
+      ]
+    },
+    "GB-25": {
+      "coverage": "book",
+      "notes": [
+        "Poka-yoke means mistake proofing: avoiding (yokeru) mistakes (poka). It is better to prevent an error than to correct one.",
+        "Four methods, strong to weak: Control, Shutdown, Warning, Sensory.",
+        "Effectiveness: end-of-line inspection is poor; in-process inspection is good; self-check by certified workers is better; certified processes are best.",
+        "Symmetry or exaggerated asymmetry eliminates orientation problems."
+      ],
+      "questions": [
+        {"q": "Which poka-yoke method is the STRONGEST?", "o": ["Sensory", "Warning", "Control (eliminate the opportunity for error)", "Shutdown"], "a": 2, "e": "The book lists the methods strong to weak: control, shutdown, warning, sensory."},
+        {"q": "Which approach does the book rate as the BEST poka-yoke practice?", "o": ["End-of-line inspection", "In-process inspection", "Self-check by certified workers", "Certified processes"], "a": 3, "e": "End-of-line is poor, in-process good, self-check better, and certified processes best."},
+        {"q": "A two-sided car key that cannot be inserted the wrong way is an example of which method?", "o": ["Control", "Warning", "Sensory", "Shutdown"], "a": 0, "e": "It eliminates the opportunity for the error to occur, which is the Control method."}
+      ]
+    },
+    "GB-26": {
+      "coverage": "book",
+      "notes": [
+        "Standard work is the agreed best method and sequence known today. Ohno: 'Without standards, there can be no improvement.'",
+        "Takt time = available time / customer demand.",
+        "Standard work (SW) is an uncontrolled document for leaders; a work instruction (WI) is a controlled document for operators.",
+        "Time observation: do at least five cycles (ten is better). Do not average; use the lowest repeated time because it had the least waste."
+      ],
+      "questions": [
+        {"q": "480 minutes are available and customer demand is 240 units. What is the takt time?", "o": ["0.5 min", "2 min", "4 min", "720 min"], "a": 1, "e": "Takt time = 480 / 240 = 2 minutes per unit."},
+        {"q": "In a time observation, which time does the book say to use?", "o": ["The average of all cycles", "The lowest repeated time", "The longest time", "The first time recorded"], "a": 1, "e": "The average includes waste in the process; the lowest repeated time had the least waste."},
+        {"q": "Which is the controlled document for operators?", "o": ["Standard work", "Work instruction", "Takt calculation", "Value stream map"], "a": 1, "e": "SW is an uncontrolled document for leaders; WI is a controlled document for operators."}
+      ]
+    },
+    "GB-27": {
+      "coverage": "partial",
+      "notes": [
+        "One-piece flow (continuous flow) is the most ideal state. Batch production builds WIP and lead time.",
+        "Push = make all we can just in case. Pull = make what's needed when needed.",
+        "'If you cannot flow, you pull.' Flow where you can; pull where you can't.",
+        "A FIFO lane is for a single part. A supermarket is for multiple parts, each with its own FIFO lane. Kanban triggers production.",
+        "Little's Law (WIP = throughput × lead time) is a common exam formula but is not in the book."
+      ],
+      "questions": [
+        {"q": "'If you cannot flow, you ...'", "o": ["Push", "Batch", "Stop", "Pull"], "a": 3, "e": "Flow where you can; pull where you can't."},
+        {"q": "A FIFO lane is for a single part. What is a supermarket?", "o": ["Storage for multiple parts, each with its own FIFO lane", "A batch of identical parts", "A retail outlet", "A safety stock policy"], "a": 0, "e": "A supermarket is for multiple parts, each having its own FIFO lane."},
+        {"q": "Throughput is 10 units per hour and lead time is 3 hours. Using Little's Law, what is the average WIP?", "o": ["3.3 units", "13 units", "30 units", "7 units"], "a": 2, "e": "WIP = throughput × lead time = 10 × 3 = 30 units. (Beyond the book.)"}
+      ]
+    },
+    "GB-28": {
+      "coverage": "book",
+      "notes": [
+        "Setup reduction (quick changeover, SMED) shortens the time from the last good part of one product to the first good part of the next.",
+        "Internal setup must be done with the machine stopped. External setup can be done while it is running. The key is to turn internal setup into external setup.",
+        "Five steps: Measure, Separate, Convert, Streamline, Standardize.",
+        "Conversion techniques: fixture or pallet changer, setup kitting, pre-checks, consolidating mini-setups."
+      ],
+      "questions": [
+        {"q": "What is the key to minimizing changeover time?", "o": ["Running larger lots", "Turning internal setup into external setup", "Adding more inspections", "Hiring more operators"], "a": 1, "e": "The key is to turn an internal setup into an external setup."},
+        {"q": "Which is the correct order of the book's five setup-reduction steps?", "o": ["Measure, Separate, Convert, Streamline, Standardize", "Separate, Measure, Standardize, Convert, Streamline", "Standardize, Measure, Convert, Separate, Streamline", "Convert, Measure, Separate, Standardize, Streamline"], "a": 0, "e": "Measure → Separate → Convert → Streamline → Standardize."},
+        {"q": "Preparing tooling while the machine is still running is...", "o": ["Internal setup", "External setup", "Overprocessing", "A poka-yoke"], "a": 1, "e": "External setup can be done while the machine is running, such as preparing tooling."}
+      ]
+    },
+    "GB-29": {
+      "coverage": "book",
+      "notes": [
+        "Cell design places processing steps immediately adjacent so work flows nearly continuously, one at a time or in small batches.",
+        "Using cell design: product families, takt time, time observations, line balancing, standard work cell sheet, layout, cross-training.",
+        "A U-shaped cell gives clear production status, reduced floor space and increased worker flexibility, so it is the most favored layout in lean."
+      ],
+      "questions": [
+        {"q": "Which cell layout does the book call the most favored in lean?", "o": ["Linear", "Fishbone", "U-shaped", "Parallel"], "a": 2, "e": "U-shaped cells have clear production status, reduced floor space and increased worker flexibility."},
+        {"q": "Why cross-train employees in a cell?", "o": ["To improve flexibility and responsiveness", "To increase inventory", "To lengthen cycle times", "To reduce standard work"], "a": 0, "e": "Cross-training lets operators perform multiple tasks within the cell."}
+      ]
+    },
+    "GB-30": {
+      "coverage": "book",
+      "notes": [
+        "The control plan keeps the process on target with minimum variation, minimizes tampering (over-adjustment), institutionalizes improvements, and ensures training and maintenance.",
+        "Components: process steps, short- and long-term capability, KPIVs with tolerances and control limits, KPOVs, targets and specs, noise variables, and control methods (checklists, mistake proofing, SPC, SOPs).",
+        "FMEA should be a primary source for identifying the key variables to control.",
+        "The roadmap ends with verifying control plan effectiveness in six months."
+      ],
+      "questions": [
+        {"q": "Which document is a primary source for identifying the key variables to control?", "o": ["FMEA", "Kaizen report", "Takt sheet", "Org chart"], "a": 0, "e": "FMEA should be a primary source for identifying key variables to control."},
+        {"q": "In the book's control plan roadmap, when is control plan effectiveness verified?", "o": ["After one day", "After one week", "In six months", "After ten years"], "a": 2, "e": "The final roadmap step is to verify control plan effectiveness in six months."},
+        {"q": "'Process tampering' in the context of a control plan means...", "o": ["Over-adjusting a process", "Falsifying data", "Stopping the process", "Adding inspections"], "a": 0, "e": "The control plan aims to minimize process tampering (over-adjustment)."}
+      ]
+    },
+    "GB-31": {
+      "coverage": "partial",
+      "notes": [
+        "X-bar and R: subgroup mean and range. I-MR: individual measurements, where MR is the moving range.",
+        "P chart: proportion of defective items. C chart: number of defects in a consistent sample size.",
+        "NP, U, X-bar and S, CUSUM and EWMA charts are common exam topics but are beyond the book."
+      ],
+      "questions": [
+        {"q": "Which chart monitors individual measurements?", "o": ["P chart", "C chart", "X-bar and R chart", "I-MR chart"], "a": 3, "e": "An individuals chart (I-MR) monitors individual data points; MR is the moving range."},
+        {"q": "A C chart monitors...", "o": ["The number of defects in a consistent sample size", "Subgroup means", "The proportion of defective items", "Process capability"], "a": 0, "e": "C charts monitor the number of defects in a consistent sample size."},
+        {"q": "An X-bar and R chart uses which statistics?", "o": ["Subgroup mean and subgroup range", "Individual values only", "Proportion defective", "Defect counts"], "a": 0, "e": "The X-bar chart uses the subgroup mean and the R chart the subgroup range."}
+      ]
+    },
+    "GB-32": {
+      "coverage": "partial",
+      "notes": [
+        "Hard savings are recognized by accounting or the P&L (reduced scrap, rework, overtime, operating expenses). Cost avoidance is NOT hard savings; cost removal is.",
+        "Soft savings appear in indirect measures such as efficiency, customer satisfaction, redirected labor or cycle time. Labor savings are soft unless they are factored into a headcount reduction.",
+        "Report with a story arc aligned to DMAIC. Each slide has a 'bone' (a summary line with the key message), 'meat' (supporting data) and 'skin' (appealing format).",
+        "ROI = (Benefit − Cost) / Cost × 100% is a common exam formula; the book only discusses ROI generally."
+      ],
+      "questions": [
+        {"q": "Per the book, cost avoidance is...", "o": ["Hard savings", "Not hard savings", "Revenue", "A capital expense"], "a": 1, "e": "Cost avoidance is not hard savings, but cost removal is."},
+        {"q": "In the book's 'bone–meat–skin' slide structure, what is the 'bone'?", "o": ["A summary line highlighting the slide's key message", "The supporting data", "The visual format", "The speaker notes"], "a": 0, "e": "Bone is a summary line highlighting the key message; meat is supporting evidence; skin is the format."},
+        {"q": "A project costs $100,000 and delivers $150,000 in benefit. Using ROI = (Benefit − Cost) / Cost, what is the ROI?", "o": ["33%", "50%", "150%", "200%"], "a": 1, "e": "ROI = (150,000 − 100,000) / 100,000 = 50%. (Beyond the book.)"}
+      ]
+    }
+  }
+}

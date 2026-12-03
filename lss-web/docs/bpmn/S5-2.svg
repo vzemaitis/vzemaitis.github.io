@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 444" width="1088" height="444" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: AI-ready case generation with safe fallback (AI not connected yet)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1088" height="444" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">AI-ready case generation with safe fallback (AI not connected yet)</text>
+<rect x="10" y="40" width="1068" height="390" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="260" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1034" height="260" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,170.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App (browser)</tspan></text>
+<rect x="10" y="300" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="300" width="1034" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,365.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">AI proxy</tspan><tspan x="0" dy="1.1em">(later)</tspan></text>
+<path d="M162.0,170.0 L287.0,170.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M312.0,145.0 L312.0,95.0 L410.0,95.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="319.0" y="124.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M312.0,195.0 L312.0,220.0 L410.0,220.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="305.0" y="211.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M550.0,95.0 L630.0,95.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,220.0 L564.0,220.0 L564.0,365.0 L578.0,365.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,365.0 L754.5,365.0 L754.5,210.0 L791.0,210.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M816.0,185.0 L816.0,155.0 L966.0,155.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="823.0" y="174.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M816.0,235.0 L816.0,255.0 L966.0,255.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="809.0" y="249.0" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="170.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="204.0" text-anchor="middle" fill="#1c2420">Learner starts a new</text>
+<text x="144.0" y="219.0" text-anchor="middle" fill="#1c2420">case</text>
+<path d="M312.0,145.0 L337.0,170.0 L312.0,195.0 L287.0,170.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M304.0,162.0 L320.0,178.0 M320.0,162.0 L304.0,178.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="306.0" y="137.0" text-anchor="end" fill="#1c2420" font-weight="600">AI endpoint set?</text>
+<rect x="410.0" y="65.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="92.0" text-anchor="middle" fill="#1c2420">Use the next built-</text>
+<text x="480.0" y="107.0" text-anchor="middle" fill="#1c2420">in case</text>
+<rect x="410.0" y="190.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="217.0" text-anchor="middle" fill="#1c2420">Send weak topics to</text>
+<text x="480.0" y="232.0" text-anchor="middle" fill="#1c2420">the proxy</text>
+<circle cx="648.0" cy="95.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="129.0" text-anchor="middle" fill="#1c2420">Built-in case shown</text>
+<rect x="578.0" y="334.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="354.5" text-anchor="middle" fill="#1c2420">Keep the API key;</text>
+<text x="648.0" y="369.5" text-anchor="middle" fill="#1c2420">call the AI; return</text>
+<text x="648.0" y="384.5" text-anchor="middle" fill="#1c2420">one case as JSON</text>
+<path d="M816.0,185.0 L841.0,210.0 L816.0,235.0 L791.0,210.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M808.0,202.0 L824.0,218.0 M824.0,202.0 L808.0,218.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="810.0" y="177.0" text-anchor="end" fill="#1c2420" font-weight="600">Valid case, in time?</text>
+<circle cx="984.0" cy="155.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="189.0" text-anchor="middle" fill="#1c2420">AI case shown</text>
+<circle cx="984.0" cy="255.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="984.0" y="289.0" text-anchor="middle" fill="#1c2420">Fallback case shown</text>
+</svg>

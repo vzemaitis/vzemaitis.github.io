@@ -1,0 +1,19 @@
+# Cloudflare Worker settings. Not tested with wrangler in the build environment (no network): verify with `npx wrangler dev`.
+name = "lss-case-generator"
+main = "src/index.mjs"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Where the website is served from (exact origin, no trailing slash). Several origins: comma separated.
+ALLOWED_ORIGINS = "https://YOUR-USER.github.io"
+# The published index file (python3 / node tools/rag/build_index.mjs creates data/rag-index.json)
+INDEX_URL = "https://YOUR-USER.github.io/lss-web/data/rag-index.json"
+# GEMINI_TEXT_MODEL = "gemini-flash-latest"
+# GEMINI_EMBED_MODEL = "gemini-embedding-001"
+# EMBED_DIMS = "768"
+# RATE_PER_MINUTE = "3"
+# DAILY_CAP = "100"
+# SELF_CHECK = "1"     # a second model call checks the answer key (uses twice the free quota)
+
+# The API key is a secret, never put it in this file:
+#   npx wrangler secret put GEMINI_API_KEY

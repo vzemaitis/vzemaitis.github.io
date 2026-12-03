@@ -1,0 +1,674 @@
+{
+  "title": "Lean Six Sigma Green Belt – Learning Content",
+  "language": "English",
+  "version": "1.0",
+  "purpose": "Structured source content for a Duolingo-style Lean Six Sigma Green Belt learning application.",
+  "content_notes": [
+    "The supplied Gary Jing book is a practical, project-focused guide. Its preface says it focuses mainly on non-statistical tools, covers DMAIC Yellow Belt content and light Green Belt content, and assumes learners may need additional statistics and data analytics preparation.",
+    "Book-derived chapter references are recorded on individual sections where available.",
+    "Additional exam-oriented material is identified separately and should be checked against the selected certification provider's current Body of Knowledge.",
+    "Quiz questions in this file are original practice questions, not official ASQ or IASSC exam questions."
+  ],
+  "source_book": {
+    "author": "Gary Jing",
+    "title": "Lean Six Sigma for Beginners: Essential Activities to Conduct DMAIC Projects",
+    "publisher": "ASQ Quality Press",
+    "year": 2025,
+    "isbn_pdf": "9781636941899",
+    "scope": "Practice- and project-focused; primarily DMAIC Yellow Belt with light Green Belt content; emphasizes non-statistical tools."
+  },
+  "learning_levels": [
+    {"level": 1, "name": "Foundations", "goal": "Understand Lean Six Sigma concepts, language, and DMAIC."},
+    {"level": 2, "name": "Define", "goal": "Select and define improvement projects and organize stakeholders."},
+    {"level": 3, "name": "Measure", "goal": "Understand customers, map processes, analyze causes, and measure performance."},
+    {"level": 4, "name": "Analyze", "goal": "Use statistical reasoning and select appropriate analytical methods."},
+    {"level": 5, "name": "Improve", "goal": "Select and implement Lean process improvements."},
+    {"level": 6, "name": "Control", "goal": "Sustain improvements and monitor process performance."}
+  ],
+  "sections": [
+    {
+      "id": "GB-01", "level": 1, "phase": "Foundations", "title": "Six Sigma Fundamentals",
+      "topics": [
+        "History of Six Sigma: Motorola and later adoption by General Electric",
+        "Six Sigma as a methodology, measurement system, and management philosophy",
+        "Reducing defects and process variation",
+        "Sigma levels and their relationship to process quality",
+        "Belt roles: Yellow Belt, Green Belt, Black Belt, Master Black Belt"
+      ],
+      "quiz": {
+        "question": "What is the primary goal of Six Sigma?",
+        "options": {"A": "Increase the number of employees", "B": "Reduce process variation and defects", "C": "Reduce product prices regardless of quality", "D": "Increase production speed at any cost"},
+        "answer": "B",
+        "explanation": "Six Sigma aims to make process results consistent and predictable by reducing variation and defects."
+      },
+      "book_reference": "Gary Jing, Chapter 1, pp. 1–8"
+    },
+    {
+      "id": "GB-02", "level": 1, "phase": "Foundations", "title": "Lean Principles and the Eight Wastes",
+      "topics": [
+        "Toyota Production System (TPS)",
+        "Five Lean principles: Value, Value Stream, Flow, Pull, Perfection",
+        "Value-Added, Non-Value-Added, and Necessary Non-Value-Added activities",
+        "Muda and waste identification using TIMWOODS / DOWNTIME"
+      ],
+      "reference_table": {
+        "Transportation": "Unnecessary movement of materials",
+        "Inventory": "Excess stock or work in progress",
+        "Motion": "Unnecessary movement by people",
+        "Waiting": "Idle time while work, information, or materials are unavailable",
+        "Overproduction": "Producing earlier or more than needed",
+        "Overprocessing": "Doing more work or processing than the customer requires",
+        "Defects": "Errors, scrap, rework, or corrections",
+        "Skills": "Underusing people's knowledge and capabilities"
+      },
+      "quiz": {
+        "question": "An employee repeatedly walks between rooms to find the tools needed for a task. Which Lean waste does this best represent?",
+        "options": {"A": "Overproduction", "B": "Motion", "C": "Defects", "D": "Inventory"},
+        "answer": "B",
+        "explanation": "Unnecessary movement by a person, including searching for tools, is Motion waste."
+      },
+      "book_reference": "Gary Jing, Chapter 1, pp. 4–8"
+    },
+    {
+      "id": "GB-03", "level": 1, "phase": "Foundations", "title": "The DMAIC Methodology",
+      "topics": [
+        "Define: clarify the problem, objectives, customer needs, and project boundaries",
+        "Measure: collect data and establish current performance",
+        "Analyze: identify and verify root causes",
+        "Improve: develop, test, and implement solutions",
+        "Control: sustain the improved process and results"
+      ],
+      "quiz": {
+        "question": "In which DMAIC phase is a Gage R&R study normally performed?",
+        "options": {"A": "Define", "B": "Measure", "C": "Improve", "D": "Control"},
+        "answer": "B",
+        "explanation": "Gage R&R evaluates measurement-system variation, so it belongs in Measure."
+      },
+      "book_reference": "Gary Jing, Chapter 1, pp. 2–3"
+    },
+    {
+      "id": "GB-04", "level": 1, "phase": "Foundations", "title": "Process and Quality Terminology",
+      "topics": [
+        "Process, Input, Output, Customer, Supplier, Stakeholder",
+        "VOC (Voice of the Customer), VOB (Voice of the Business), CTQ (Critical to Quality)",
+        "KPI (Key Performance Indicator) and COPQ (Cost of Poor Quality)",
+        "Y = f(X): process outputs depend on input factors",
+        "DPU, DPO, DPMO, FTY, and RTY"
+      ],
+      "formulas": [
+        "DPU = Defects / Units",
+        "DPO = Defects / (Units × Opportunities per unit)",
+        "DPMO = DPO × 1,000,000",
+        "FTY = Good units / Total units",
+        "RTY = product of the FTY values for all process steps"
+      ],
+      "quiz": {
+        "question": "A sample contains 100 units and 20 defects. Each unit has 4 opportunities for a defect. What is the DPMO?",
+        "options": {"A": "500", "B": "5,000", "C": "50,000", "D": "200,000"},
+        "answer": "C",
+        "explanation": "DPMO = 20 / (100 × 4) × 1,000,000 = 50,000."
+      }
+    },
+    {
+      "id": "GB-05", "level": 2, "phase": "Define", "title": "Project Selection",
+      "topics": [
+        "Project mining and project scoping",
+        "Project prioritization",
+        "SMART objectives",
+        "ROI and Impact-Effort Matrix",
+        "Span of Control and Sphere of Influence",
+        "Business case development"
+      ],
+      "quiz": {
+        "question": "Which project is usually the strongest quick-win candidate in an Impact-Effort Matrix?",
+        "options": {"A": "Low impact, high effort", "B": "High impact, low effort", "C": "Low impact, low effort", "D": "High impact, very high effort"},
+        "answer": "B",
+        "explanation": "High-impact, low-effort projects often provide the greatest benefit relative to the resources required."
+      },
+      "book_reference": "Gary Jing, Chapter 2, pp. 11–15"
+    },
+    {
+      "id": "GB-06", "level": 2, "phase": "Define", "title": "Project Charter and Problem Statement",
+      "topics": [
+        "Project Charter structure",
+        "Problem Statement and Objective Statement",
+        "Project scope, boundaries, and exclusions",
+        "Primary and secondary metrics",
+        "Hard savings and soft savings",
+        "Scope creep and project timeline"
+      ],
+      "quiz": {
+        "question": "Which is the best example of a measurable Problem Statement?",
+        "options": {
+          "A": "Employees are doing their jobs incorrectly, so they need training.",
+          "B": "Average customer request processing time is 48 hours against a 24-hour target, contributing to service delays.",
+          "C": "The company needs to automate its CRM system.",
+          "D": "The department needs to hire more employees."
+        },
+        "answer": "B",
+        "explanation": "A good problem statement describes the observable gap and its impact without assuming a root cause or prescribing a solution."
+      },
+      "book_reference": "Gary Jing, Chapter 3, pp. 17–19"
+    },
+    {
+      "id": "GB-07", "level": 2, "phase": "Define", "title": "Team and Change Management",
+      "topics": [
+        "Cross-functional teams",
+        "RACI: Responsible, Accountable, Consulted, Informed",
+        "Tuckman stages: Forming, Storming, Norming, Performing",
+        "Stakeholder analysis and Interest-Influence Matrix",
+        "Resistance to change and communication planning",
+        "WIIFM: What's In It For Me?"
+      ],
+      "quiz": {
+        "question": "A stakeholder has high influence over a project but low day-to-day interest. How should the team generally manage this stakeholder?",
+        "options": {"A": "Involve them in every task", "B": "Ignore them", "C": "Keep them satisfied with appropriate updates", "D": "Transfer their responsibilities to the project manager"},
+        "answer": "C",
+        "explanation": "The high-influence, low-interest stakeholder group is generally managed by keeping stakeholders satisfied and appropriately informed."
+      },
+      "book_reference": "Gary Jing, Chapter 4, pp. 21–24"
+    },
+    {
+      "id": "GB-08", "level": 3, "phase": "Measure", "title": "Voice of the Customer and Data Collection",
+      "topics": [
+        "VOC, VOB, and Voice of the Process",
+        "Internal and external customers",
+        "Surveys, interviews, focus groups, and observation",
+        "Primary versus secondary data",
+        "Gemba walks",
+        "Data Collection Plan",
+        "Sampling and attribute versus variable data"
+      ],
+      "quiz": {
+        "question": "Which is an example of primary data collection?",
+        "options": {"A": "Analyzing last year's customer complaints", "B": "Reviewing last quarter's sales report", "C": "Conducting a new survey designed for the current project", "D": "Reusing a previous project's database"},
+        "answer": "C",
+        "explanation": "Primary data is collected specifically for the current purpose; the other options use existing data."
+      },
+      "book_reference": "Gary Jing, Chapter 5, pp. 27–29"
+    },
+    {
+      "id": "GB-09", "level": 3, "phase": "Measure", "title": "Process Mapping, SIPOC, and Value Stream Mapping",
+      "topics": [
+        "Flowcharts and process maps",
+        "SIPOC: Supplier, Input, Process, Output, Customer",
+        "Swimlane diagrams",
+        "Value Stream Mapping (VSM)",
+        "Spaghetti diagrams",
+        "Current-state and future-state maps",
+        "Process Cycle Efficiency"
+      ],
+      "quiz": {
+        "question": "What is the main purpose of a SIPOC diagram?",
+        "options": {"A": "Determine statistical significance", "B": "Provide a high-level view of suppliers, inputs, process, outputs, and customers", "C": "Calculate process capability", "D": "Measure employee productivity"},
+        "answer": "B",
+        "explanation": "SIPOC defines the high-level boundaries and key elements of a process."
+      },
+      "book_reference": "Gary Jing, Chapter 6, pp. 31–37"
+    },
+    {
+      "id": "GB-10", "level": 3, "phase": "Measure", "title": "Root Cause Analysis",
+      "topics": [
+        "5 Whys",
+        "Fishbone / Ishikawa diagram",
+        "Cause-and-Effect diagram",
+        "Root Cause Tree",
+        "Is / Is Not analysis",
+        "Cause-and-Effect Matrix",
+        "Pareto principle",
+        "Root cause verification"
+      ],
+      "quiz": {
+        "question": "What is the main purpose of the 5 Whys technique?",
+        "options": {"A": "Generate five different solutions", "B": "Explore a problem's causal chain to identify an underlying cause", "C": "Measure process variation", "D": "Calculate process capability"},
+        "answer": "B",
+        "explanation": "Repeatedly asking why helps move beyond symptoms toward an underlying cause. The proposed cause should still be verified with evidence."
+      },
+      "book_reference": "Gary Jing, Chapter 7, pp. 39–46"
+    },
+    {
+      "id": "GB-11", "level": 3, "phase": "Measure", "title": "Failure Mode and Effects Analysis (FMEA)",
+      "topics": [
+        "Failure mode, effect, and cause",
+        "Severity (S), Occurrence (O), Detection (D)",
+        "Risk Priority Number (RPN)",
+        "Preventive and detective controls",
+        "Prioritizing and following up on actions",
+        "Updating FMEA after improvements"
+      ],
+      "formulas": ["RPN = Severity × Occurrence × Detection"],
+      "quiz": {
+        "question": "An FMEA gives Severity = 8, Occurrence = 5, and Detection = 4. What is the RPN?",
+        "options": {"A": "17", "B": "40", "C": "160", "D": "200"},
+        "answer": "C",
+        "explanation": "RPN = 8 × 5 × 4 = 160. RPN is a prioritization aid; it should not replace review of individual risk ratings or action-priority rules."
+      },
+      "book_reference": "Gary Jing, Chapter 8, pp. 47–53"
+    },
+    {
+      "id": "GB-12", "level": 3, "phase": "Measure", "title": "Descriptive Statistics and Data Visualization",
+      "topics": [
+        "Mean, median, and mode",
+        "Range, variance, and standard deviation",
+        "Quartiles and percentiles",
+        "Histograms, box plots, dot plots, and scatter plots",
+        "Run charts and Pareto charts",
+        "Normal distribution, skewness, and outliers"
+      ],
+      "reference_table": {
+        "Histogram": "Shows the distribution of continuous or numerical data",
+        "Box plot": "Summarizes median, quartiles, spread, and potential outliers",
+        "Scatter plot": "Shows the relationship between two variables",
+        "Pareto chart": "Ranks categories to highlight the largest contributors",
+        "Run chart": "Shows data over time"
+      },
+      "quiz": {
+        "question": "Which chart is most useful for identifying the categories that contribute the largest share of defects?",
+        "options": {"A": "Histogram", "B": "Scatter plot", "C": "Pareto chart", "D": "Box plot"},
+        "answer": "C",
+        "explanation": "A Pareto chart ranks categories, often with a cumulative percentage line, to highlight the largest contributors."
+      },
+      "book_reference": "Gary Jing, Chapter 9, pp. 57–63"
+    },
+    {
+      "id": "GB-13", "level": 3, "phase": "Measure", "title": "Statistical Process Control (SPC) Fundamentals",
+      "topics": [
+        "Common-cause and special-cause variation",
+        "Control limits and center line",
+        "Upper Control Limit (UCL) and Lower Control Limit (LCL)",
+        "Process stability",
+        "Run rules and signals"
+      ],
+      "reference_table": {
+        "Control limits": "Calculated from process data; describe expected process variation",
+        "Specification limits": "Set by customer, design, or regulatory requirements; define acceptable output",
+        "UCL / LCL": "Upper and lower control limits",
+        "USL / LSL": "Upper and lower specification limits"
+      },
+      "quiz": {
+        "question": "A plotted point falls beyond the UCL. What is the most appropriate interpretation?",
+        "options": {"A": "The process automatically meets customer specifications", "B": "It may indicate a special cause of variation", "C": "The process is statistically stable", "D": "The UCL should immediately be increased"},
+        "answer": "B",
+        "explanation": "A point beyond a control limit is a potential signal of special-cause variation and should be investigated."
+      },
+      "book_reference": "Gary Jing, Chapter 10, pp. 65–68"
+    },
+    {
+      "id": "GB-14", "level": 3, "phase": "Measure", "title": "Measurement System Analysis (MSA)",
+      "topics": [
+        "Accuracy versus precision",
+        "Bias, linearity, and stability",
+        "Repeatability and reproducibility",
+        "Gage R&R",
+        "Attribute Agreement Analysis",
+        "Number of Distinct Categories (NDC)"
+      ],
+      "reference_table": {
+        "Repeatability": "Variation when the same operator measures the same item with the same instrument under the same conditions",
+        "Reproducibility": "Variation between operators or other measurement conditions",
+        "Accuracy": "Closeness of a measurement to the true or reference value",
+        "Precision": "Closeness of repeated measurements to one another"
+      },
+      "quiz": {
+        "question": "Two operators measure the same parts. Each operator is internally consistent, but their results differ from one another. Which component is the likely issue?",
+        "options": {"A": "Repeatability", "B": "Reproducibility", "C": "Bias", "D": "Linearity"},
+        "answer": "B",
+        "explanation": "Reproducibility concerns measurement variation between operators. Exact acceptance criteria depend on the study design and applicable standard."
+      },
+      "book_reference": "Gary Jing, Chapter 11, pp. 69–72"
+    },
+    {
+      "id": "GB-15", "level": 3, "phase": "Measure", "title": "Process Capability Analysis",
+      "topics": [
+        "Specification limits: USL and LSL",
+        "Cp and Cpk",
+        "Pp and Ppk",
+        "Process capability versus process performance",
+        "Sigma level and Z statistics",
+        "Process stability and distribution assumptions"
+      ],
+      "formulas": [
+        "Cp = (USL − LSL) / (6σ)",
+        "Cpu = (USL − mean) / (3σ)",
+        "Cpl = (mean − LSL) / (3σ)",
+        "Cpk = min(Cpu, Cpl)"
+      ],
+      "quiz": {
+        "question": "If Cp = 1.5 and Cpk = 0.9, what does this suggest?",
+        "options": {"A": "The process is perfectly centered", "B": "The process is centered but has excessive variation", "C": "The process is not centered between the specification limits", "D": "The measurement system is necessarily invalid"},
+        "answer": "C",
+        "explanation": "Cp describes potential capability assuming centering; a lower Cpk indicates the process mean is shifted toward one specification limit."
+      },
+      "book_reference": "Gary Jing, Chapter 12, pp. 73–75"
+    },
+    {
+      "id": "GB-16", "level": 4, "phase": "Analyze", "title": "Probability and Normal Distribution",
+      "topics": [
+        "Probability concepts",
+        "Discrete and continuous distributions",
+        "Normal and standard normal distributions",
+        "Z-score",
+        "Empirical rule: approximately 68%, 95%, and 99.7% within 1, 2, and 3 standard deviations",
+        "Central Limit Theorem",
+        "Sampling distributions and confidence intervals"
+      ],
+      "formulas": ["Z = (X − μ) / σ"],
+      "quiz": {
+        "question": "For a normally distributed population, approximately what percentage of observations falls within ±2 standard deviations of the mean?",
+        "options": {"A": "68%", "B": "95%", "C": "99.7%", "D": "50%"},
+        "answer": "B",
+        "explanation": "The empirical rule states that approximately 95% of normally distributed observations fall within two standard deviations of the mean."
+      }
+    },
+    {
+      "id": "GB-17", "level": 4, "phase": "Analyze", "title": "Sampling and Inferential Statistics",
+      "topics": [
+        "Population versus sample",
+        "Random, stratified, systematic, and convenience sampling",
+        "Sampling bias",
+        "Central Limit Theorem",
+        "Confidence level and margin of error",
+        "Sample size"
+      ],
+      "quiz": {
+        "question": "Why is random sampling used?",
+        "options": {"A": "To eliminate all measurement errors", "B": "To give population elements a known chance of selection under the sampling design", "C": "To select only the best-performing observations", "D": "To reduce the population's actual variation"},
+        "answer": "B",
+        "explanation": "A suitable random sampling design helps reduce selection bias and supports valid statistical inference."
+      }
+    },
+    {
+      "id": "GB-18", "level": 4, "phase": "Analyze", "title": "Hypothesis Testing",
+      "topics": [
+        "Null hypothesis (H₀) and alternative hypothesis (H₁)",
+        "P-value and significance level (α)",
+        "Type I and Type II errors",
+        "Statistical power (1 − β)",
+        "One-tailed and two-tailed tests",
+        "Statistical versus practical significance"
+      ],
+      "quiz": {
+        "question": "A test returns p = 0.03 and the significance level is α = 0.05. What is the conventional decision?",
+        "options": {"A": "Prove that H₀ is true", "B": "Reject H₀; the result is statistically significant at the 5% level", "C": "The result is not statistically significant", "D": "Automatically increase the sample size"},
+        "answer": "B",
+        "explanation": "Because p < α, reject the null hypothesis. This does not prove the alternative hypothesis or establish practical importance."
+      }
+    },
+    {
+      "id": "GB-19", "level": 4, "phase": "Analyze", "title": "Choosing the Appropriate Hypothesis Test",
+      "topics": [
+        "One-sample t-test",
+        "Two-sample independent t-test",
+        "Paired t-test",
+        "One-way ANOVA",
+        "Chi-square tests",
+        "Mann–Whitney test",
+        "Kruskal–Wallis test",
+        "Proportion tests and variance tests"
+      ],
+      "reference_table": {
+        "One-sample t-test": "Compare one sample mean with a reference value",
+        "Two-sample t-test": "Compare means of two independent groups",
+        "Paired t-test": "Compare paired measurements, such as before-and-after values on the same subjects",
+        "One-way ANOVA": "Compare means across three or more independent groups",
+        "Chi-square test": "Analyze categorical counts, such as association or goodness of fit",
+        "Mann–Whitney test": "Nonparametric comparison of two independent groups",
+        "Kruskal–Wallis test": "Nonparametric comparison across three or more independent groups"
+      },
+      "quiz": {
+        "question": "You want to compare mean customer service time across three independent departments. Which test is a common choice, assuming its conditions are met?",
+        "options": {"A": "Paired t-test", "B": "One-way ANOVA", "C": "Chi-square test of independence", "D": "Mann–Whitney test"},
+        "answer": "B",
+        "explanation": "One-way ANOVA compares means across three or more independent groups. If assumptions are not suitable, consider an appropriate alternative such as Kruskal–Wallis."
+      }
+    },
+    {
+      "id": "GB-20", "level": 4, "phase": "Analyze", "title": "ANOVA – Analysis of Variance",
+      "topics": [
+        "Between-group and within-group variation",
+        "F-statistic and p-value",
+        "One-way ANOVA",
+        "Post-hoc comparisons",
+        "Equal-variance and normality assumptions"
+      ],
+      "quiz": {
+        "question": "An ANOVA test returns p = 0.01 with α = 0.05. What can be concluded?",
+        "options": {"A": "All group means are equal", "B": "At least one group mean differs statistically from the others", "C": "Every group differs from every other group", "D": "The process is statistically stable"},
+        "answer": "B",
+        "explanation": "A significant omnibus ANOVA indicates that not all means are equal. Post-hoc tests are needed to identify which groups differ."
+      }
+    },
+    {
+      "id": "GB-21", "level": 4, "phase": "Analyze", "title": "Correlation and Regression",
+      "topics": [
+        "Positive and negative correlation",
+        "Correlation coefficient (r)",
+        "R-squared",
+        "Simple and multiple linear regression",
+        "Regression equation and slope",
+        "Residual analysis",
+        "Prediction versus confidence intervals",
+        "Multicollinearity"
+      ],
+      "formulas": ["Simple linear regression: Y = a + bX"],
+      "quiz": {
+        "question": "A correlation coefficient is r = −0.95. What does this indicate?",
+        "options": {"A": "A strong positive linear relationship", "B": "A weak negative relationship", "C": "A strong negative linear relationship", "D": "No relationship"},
+        "answer": "C",
+        "explanation": "A correlation close to −1 indicates a strong negative linear association. Correlation alone does not establish causation."
+      }
+    },
+    {
+      "id": "GB-22", "level": 4, "phase": "Analyze", "title": "Design of Experiments (DOE)",
+      "topics": [
+        "DOE versus one-factor-at-a-time (OFAT) experiments",
+        "Factors, levels, and responses",
+        "Main effects and interaction effects",
+        "Full and fractional factorial designs",
+        "Randomization, replication, and blocking",
+        "Pilot testing"
+      ],
+      "quiz": {
+        "question": "What is a major advantage of DOE over changing one factor at a time?",
+        "options": {"A": "DOE always requires fewer observations", "B": "DOE can estimate the effects of multiple factors and their interactions", "C": "DOE removes the need to run experiments", "D": "DOE guarantees an optimal result"},
+        "answer": "B",
+        "explanation": "Factorial DOE can reveal interaction effects that one-factor-at-a-time experiments may miss."
+      }
+    },
+    {
+      "id": "GB-23", "level": 5, "phase": "Improve", "title": "Kaizen and Continuous Improvement",
+      "topics": [
+        "Kaizen philosophy and events",
+        "PDCA: Plan, Do, Check, Act",
+        "Continuous improvement",
+        "Team participation",
+        "Rapid improvement and solution selection"
+      ],
+      "quiz": {
+        "question": "What is the central idea of Kaizen?",
+        "options": {"A": "Large organizational changes made rarely", "B": "Ongoing improvement through small, incremental changes", "C": "Using only statistical methods", "D": "Removing process controls"},
+        "answer": "B",
+        "explanation": "Kaizen emphasizes continuous, incremental improvement involving the people who perform the work."
+      },
+      "book_reference": "Gary Jing, Chapter 16, pp. 93–95"
+    },
+    {
+      "id": "GB-24", "level": 5, "phase": "Improve", "title": "5S and Visual Workplace",
+      "topics": [
+        "Sort",
+        "Set in Order",
+        "Shine",
+        "Standardize",
+        "Sustain",
+        "Visual management and 5S audits"
+      ],
+      "quiz": {
+        "question": "Unnecessary tools and materials are removed from a work area. Which 5S step is being applied?",
+        "options": {"A": "Shine", "B": "Sustain", "C": "Sort", "D": "Standardize"},
+        "answer": "C",
+        "explanation": "Sort means separating needed items from unnecessary items and removing the latter."
+      },
+      "book_reference": "Gary Jing, Chapter 17, pp. 97–98"
+    },
+    {
+      "id": "GB-25", "level": 5, "phase": "Improve", "title": "Mistake Proofing – Poka-Yoke",
+      "topics": [
+        "Error prevention versus error detection",
+        "Fail-safe design",
+        "Visual controls",
+        "Physical constraints and interlocks",
+        "Symmetry and asymmetry"
+      ],
+      "quiz": {
+        "question": "A machine cannot start its cycle unless its safety guard is closed. This is an example of:",
+        "options": {"A": "Kaizen", "B": "Poka-Yoke", "C": "Kanban", "D": "Standard Work"},
+        "answer": "B",
+        "explanation": "The interlock prevents an error or unsafe condition from progressing; this is a form of mistake proofing."
+      },
+      "book_reference": "Gary Jing, Chapter 18, pp. 99–100"
+    },
+    {
+      "id": "GB-26", "level": 5, "phase": "Improve", "title": "Standard Work",
+      "topics": [
+        "Standard operating procedures and work instructions",
+        "Standard Work Combination Table",
+        "Takt time and cycle time",
+        "Standardized work sequence",
+        "Continuous improvement"
+      ],
+      "quiz": {
+        "question": "What does Takt Time represent?",
+        "options": {"A": "The time required to make one unit at the current process speed", "B": "The production pace required to meet customer demand", "C": "Equipment downtime", "D": "Employee break time"},
+        "answer": "B",
+        "explanation": "Takt time is available production time divided by customer demand for that period."
+      },
+      "book_reference": "Gary Jing, Chapter 19, pp. 101–103"
+    },
+    {
+      "id": "GB-27", "level": 5, "phase": "Improve", "title": "Continuous Flow and Pull Systems",
+      "topics": [
+        "One-piece flow and batch processing",
+        "Work in Progress (WIP)",
+        "Bottlenecks",
+        "Kanban",
+        "Pull versus push systems",
+        "Little's Law"
+      ],
+      "formulas": ["Little's Law: WIP = Throughput × Lead Time"],
+      "quiz": {
+        "question": "What is the defining characteristic of a pull system?",
+        "options": {"A": "Production is driven by forecasts regardless of demand", "B": "Work is triggered by actual downstream or customer demand", "C": "Inventory is maximized", "D": "Production is always performed in large batches"},
+        "answer": "B",
+        "explanation": "A pull system authorizes work based on downstream demand rather than simply pushing output based on a forecast."
+      },
+      "book_reference": "Gary Jing, Chapter 20, pp. 105–107"
+    },
+    {
+      "id": "GB-28", "level": 5, "phase": "Improve", "title": "Setup Reduction – SMED",
+      "topics": [
+        "Setup time",
+        "Internal versus external setup activities",
+        "SMED: Single-Minute Exchange of Die",
+        "Converting internal setup to external setup",
+        "Setup optimization"
+      ],
+      "quiz": {
+        "question": "What is the main goal of SMED?",
+        "options": {"A": "Reduce the number of employees", "B": "Reduce equipment changeover and setup time", "C": "Increase batch sizes", "D": "Reduce product quality checks"},
+        "answer": "B",
+        "explanation": "SMED systematically reduces changeover time, often by moving tasks outside the period when equipment is stopped."
+      },
+      "book_reference": "Gary Jing, Chapter 21, pp. 109–111"
+    },
+    {
+      "id": "GB-29", "level": 5, "phase": "Improve", "title": "Cellular Manufacturing and Cell Design",
+      "topics": [
+        "Cellular manufacturing",
+        "U-shaped cells",
+        "Product-oriented layouts",
+        "Material flow",
+        "Multi-skilled operators",
+        "Workload balancing"
+      ],
+      "quiz": {
+        "question": "What is a common benefit of cellular manufacturing?",
+        "options": {"A": "Reduced material movement and improved process flow", "B": "Increased work-in-process inventory", "C": "Longer waiting times", "D": "Longer transportation distances"},
+        "answer": "A",
+        "explanation": "A well-designed cell groups operations to improve flow and reduce transportation and waiting."
+      },
+      "book_reference": "Gary Jing, Chapter 22, pp. 113–116"
+    },
+    {
+      "id": "GB-30", "level": 6, "phase": "Control", "title": "Control Plans",
+      "topics": [
+        "Control Plan purpose and structure",
+        "Process owner",
+        "Monitoring frequency and measurement method",
+        "Reaction plan and escalation",
+        "Documentation and process handover",
+        "Long-term monitoring"
+      ],
+      "quiz": {
+        "question": "A monitored metric exceeds its defined control threshold. What should the process owner do?",
+        "options": {"A": "Ignore a one-time deviation", "B": "Follow the predefined reaction plan", "C": "Remove the metric from the control plan", "D": "Immediately redesign the entire process"},
+        "answer": "B",
+        "explanation": "The control plan should specify what to check, who responds, and what action to take when a signal occurs."
+      },
+      "book_reference": "Gary Jing, Chapter 23, pp. 119–121"
+    },
+    {
+      "id": "GB-31", "level": 6, "phase": "Control", "title": "Control Charts – Chart Selection",
+      "topics": [
+        "I-MR chart for individual measurements",
+        "X-bar and R charts for subgroup averages and ranges",
+        "X-bar and S charts for subgroup averages and standard deviations",
+        "P and NP charts for defective units",
+        "C and U charts for defect counts",
+        "CUSUM and EWMA charts",
+        "Choosing charts based on data type and subgroup structure"
+      ],
+      "quiz": {
+        "question": "You need to monitor the proportion of defective units, and the sample size varies between samples. Which chart is commonly appropriate?",
+        "options": {"A": "C chart", "B": "P chart", "C": "I-MR chart", "D": "X-bar and R chart"},
+        "answer": "B",
+        "explanation": "A P chart monitors the fraction defective and accommodates varying sample sizes."
+      }
+    },
+    {
+      "id": "GB-32", "level": 6, "phase": "Control", "title": "Project Closure and Financial Benefits",
+      "topics": [
+        "Project closure and documentation",
+        "Hard savings, soft savings, and cost avoidance",
+        "ROI and financial validation",
+        "Lessons learned",
+        "Project presentation and process-owner handover"
+      ],
+      "quiz": {
+        "question": "A process improvement saves 20 employee-hours per week, but staffing and payroll costs remain unchanged. How should this benefit generally be classified?",
+        "options": {"A": "Hard savings", "B": "Soft savings or capacity benefit", "C": "Direct cost removal", "D": "Capital expenditure"},
+        "answer": "B",
+        "explanation": "The released capacity is valuable, but it is not a realized payroll reduction unless expenditure is actually removed."
+      },
+      "book_reference": "Gary Jing, Chapter 24; financial concepts also relate to Chapter 3"
+    }
+  ],
+  "additional_topics": [
+    {
+      "title": "Additional statistics and exam preparation",
+      "topics": [
+        "Binomial, Poisson, and normal distributions",
+        "Confidence intervals and margin of error",
+        "Statistical power and sample-size concepts",
+        "Type I and Type II errors",
+        "Nonparametric tests: Mann–Whitney, Kruskal–Wallis, Wilcoxon",
+        "Chi-square tests",
+        "Multiple regression and residual analysis",
+        "Box-Cox transformations",
+        "Control-chart rules and signal interpretation",
+        "Financial analysis: ROI, COPQ, savings validation"
+      ],
+      "source_note": "Supplementary exam-preparation topics; not all are covered in depth by the supplied book."
+    }
+  ],
+  "certification_note": "ASQ CSSGB and IASSC/PeopleCert Green Belt are distinct certifications with different exam specifications and eligibility requirements. Confirm current details with the provider before building a provider-specific exam mode."
+}

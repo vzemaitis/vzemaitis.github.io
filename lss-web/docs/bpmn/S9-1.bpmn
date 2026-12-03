@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_S9-1" targetNamespace="http://example.com/lss-learning-hub/bpmn">
+  <bpmn:collaboration id="Collab_S9-1">
+    <bpmn:participant id="Pool_S9-1" name="[TO-BE] AI case from course material (RAG with Gemini)" processRef="Process_S9-1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_S9-1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_S9-1_a" name="App (browser)">
+        <bpmn:flowNodeRef>N_S9-1_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-1_e1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_S9-1_w" name="Case generator (Worker)">
+        <bpmn:flowNodeRef>N_S9-1_w1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-1_w2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-1_gw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-1_e2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_S9-1_g" name="Gemini API (Google)">
+        <bpmn:flowNodeRef>N_S9-1_g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S9-1_g2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="N_S9-1_s" name="Learner taps Generate case">
+      <bpmn:outgoing>Flow_S9-1_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="N_S9-1_w1" name="Check origin, size and rate limit; load the course index">
+      <bpmn:incoming>Flow_S9-1_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-1_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S9-1_g1" name="Embed the query: weak topics + industry">
+      <bpmn:incoming>Flow_S9-1_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-1_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S9-1_w2" name="Pick the 8 most similar course excerpts">
+      <bpmn:incoming>Flow_S9-1_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-1_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S9-1_g2" name="Write the case as JSON from the excerpts only">
+      <bpmn:incoming>Flow_S9-1_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-1_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_S9-1_gw" name="Valid case?">
+      <bpmn:incoming>Flow_S9-1_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9-1_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_S9-1_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="N_S9-1_e1" name="Case shown with lesson sources">
+      <bpmn:incoming>Flow_S9-1_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="N_S9-1_e2" name="Error to the app: built-in case and a note">
+      <bpmn:incoming>Flow_S9-1_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S9-1_0" sourceRef="N_S9-1_s" targetRef="N_S9-1_w1"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_1" sourceRef="N_S9-1_w1" targetRef="N_S9-1_g1"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_2" sourceRef="N_S9-1_g1" targetRef="N_S9-1_w2"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_3" sourceRef="N_S9-1_w2" targetRef="N_S9-1_g2"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_4" sourceRef="N_S9-1_g2" targetRef="N_S9-1_gw"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_5" name="Yes" sourceRef="N_S9-1_gw" targetRef="N_S9-1_e1"/>
+    <bpmn:sequenceFlow id="Flow_S9-1_6" name="No" sourceRef="N_S9-1_gw" targetRef="N_S9-1_e2"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_S9-1"><bpmndi:BPMNPlane id="Plane_S9-1" bpmnElement="Collab_S9-1">
+    <bpmndi:BPMNShape id="Shape_Pool_S9-1" bpmnElement="Pool_S9-1" isHorizontal="true"><dc:Bounds x="10" y="40" width="1236" height="430"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-1_a" bpmnElement="Lane_S9-1_a" isHorizontal="true"><dc:Bounds x="44" y="40" width="1202" height="150"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-1_w" bpmnElement="Lane_S9-1_w" isHorizontal="true"><dc:Bounds x="44" y="190" width="1202" height="150"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S9-1_g" bpmnElement="Lane_S9-1_g" isHorizontal="true"><dc:Bounds x="44" y="340" width="1202" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_s" bpmnElement="N_S9-1_s"><dc:Bounds x="126" y="97" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_w1" bpmnElement="N_S9-1_w1"><dc:Bounds x="242" y="227" width="140" height="76"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_g1" bpmnElement="N_S9-1_g1"><dc:Bounds x="410" y="374" width="140" height="61"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_w2" bpmnElement="N_S9-1_w2"><dc:Bounds x="578" y="234" width="140" height="61"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_g2" bpmnElement="N_S9-1_g2"><dc:Bounds x="746" y="374" width="140" height="61"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_gw" bpmnElement="N_S9-1_gw" isMarkerVisible="true"><dc:Bounds x="959" y="240" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_e1" bpmnElement="N_S9-1_e1"><dc:Bounds x="1134" y="97" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S9-1_e2" bpmnElement="N_S9-1_e2"><dc:Bounds x="1134" y="247" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_0" bpmnElement="Flow_S9-1_0"><di:waypoint x="162" y="115"/><di:waypoint x="222" y="115"/><di:waypoint x="222" y="265"/><di:waypoint x="242" y="265"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_1" bpmnElement="Flow_S9-1_1"><di:waypoint x="382" y="265"/><di:waypoint x="396" y="265"/><di:waypoint x="396" y="405"/><di:waypoint x="410" y="405"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_2" bpmnElement="Flow_S9-1_2"><di:waypoint x="550" y="405"/><di:waypoint x="564" y="405"/><di:waypoint x="564" y="265"/><di:waypoint x="578" y="265"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_3" bpmnElement="Flow_S9-1_3"><di:waypoint x="718" y="265"/><di:waypoint x="732" y="265"/><di:waypoint x="732" y="405"/><di:waypoint x="746" y="405"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_4" bpmnElement="Flow_S9-1_4"><di:waypoint x="886" y="405"/><di:waypoint x="922" y="405"/><di:waypoint x="922" y="265"/><di:waypoint x="959" y="265"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_5" bpmnElement="Flow_S9-1_5"><di:waypoint x="984" y="240"/><di:waypoint x="984" y="115"/><di:waypoint x="1134" y="115"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S9-1_6" bpmnElement="Flow_S9-1_6"><di:waypoint x="1009" y="265"/><di:waypoint x="1134" y="265"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

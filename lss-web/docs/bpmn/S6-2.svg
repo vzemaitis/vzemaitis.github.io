@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 314" width="752" height="314" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Learning Hub: choosing a course">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="752" height="314" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Learning Hub: choosing a course</text>
+<rect x="10" y="40" width="732" height="260" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="698" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="698" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,235.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,235.0 L242.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,235.0 L418.5,235.0 L418.5,105.0 L455.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M505.0,105.0 L630.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="513.0" y="98.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M480.0,130.0 L480.0,235.0 L630.0,235.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="473.0" y="186.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Opens the app</text>
+<rect x="242.0" y="204.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="224.5" text-anchor="middle" fill="#1c2420">Show the Learning</text>
+<text x="312.0" y="239.5" text-anchor="middle" fill="#1c2420">Hub with 4 course</text>
+<text x="312.0" y="254.5" text-anchor="middle" fill="#1c2420">cards</text>
+<path d="M480.0,80.0 L505.0,105.0 L480.0,130.0 L455.0,105.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M472.0,97.0 L488.0,113.0 M488.0,97.0 L472.0,113.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="474.0" y="72.0" text-anchor="end" fill="#1c2420" font-weight="600">Course available?</text>
+<circle cx="648.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="139.0" text-anchor="middle" fill="#1c2420">Lean Six Sigma opens</text>
+<circle cx="648.0" cy="235.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="648.0" y="269.0" text-anchor="middle" fill="#1c2420">Coming Soon! card is</text>
+<text x="648.0" y="284.0" text-anchor="middle" fill="#1c2420">not clickable</text>
+</svg>

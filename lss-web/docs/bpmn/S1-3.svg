@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 384" width="1256" height="384" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Content pipeline: source JSON verified against the book">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="384" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Content pipeline: source JSON verified against the book</text>
+<rect x="10" y="40" width="1236" height="330" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Product owner</tspan></text>
+<rect x="10" y="170" width="34" height="200" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="200" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,270.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Analyst / developer</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,270.0 L242.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,270.0 L455.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M480.0,295.0 L480.0,320.0 L578.0,320.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="473.0" y="311.5" text-anchor="end" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M505.0,270.0 L746.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="513.0" y="263.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<path d="M718.0,320.0 L732.0,320.0 L732.0,270.0 L746.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M886.0,270.0 L914.0,270.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M1054.0,270.0 L1074.0,270.0 L1074.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Provides the JSON and</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">the e-book</text>
+<rect x="242.0" y="239.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="259.5" text-anchor="middle" fill="#1c2420">Check all 32 answer</text>
+<text x="312.0" y="274.5" text-anchor="middle" fill="#1c2420">keys against the</text>
+<text x="312.0" y="289.5" text-anchor="middle" fill="#1c2420">book</text>
+<path d="M480.0,245.0 L505.0,270.0 L480.0,295.0 L455.0,270.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M472.0,262.0 L488.0,278.0 M488.0,262.0 L472.0,278.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="474.0" y="222.0" text-anchor="end" fill="#1c2420" font-weight="600">Conflict with the</text>
+<text x="474.0" y="237.0" text-anchor="end" fill="#1c2420" font-weight="600">book?</text>
+<rect x="578.0" y="282.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="302.0" text-anchor="middle" fill="#1c2420">Override in</text>
+<text x="648.0" y="317.0" text-anchor="middle" fill="#1c2420">extra_content.json;</text>
+<text x="648.0" y="332.0" text-anchor="middle" fill="#1c2420">log in</text>
+<text x="648.0" y="347.0" text-anchor="middle" fill="#1c2420">CONTENT_REVIEW.md</text>
+<rect x="746.0" y="232.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="816.0" y="252.0" text-anchor="middle" fill="#1c2420">Add 92 questions (3</text>
+<text x="816.0" y="267.0" text-anchor="middle" fill="#1c2420">to 4 per topic) and</text>
+<text x="816.0" y="282.0" text-anchor="middle" fill="#1c2420">check them against</text>
+<text x="816.0" y="297.0" text-anchor="middle" fill="#1c2420">the book</text>
+<rect x="914.0" y="232.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="984.0" y="252.0" text-anchor="middle" fill="#1c2420">Merge source and</text>
+<text x="984.0" y="267.0" text-anchor="middle" fill="#1c2420">extra content at</text>
+<text x="984.0" y="282.0" text-anchor="middle" fill="#1c2420">runtime (123</text>
+<text x="984.0" y="297.0" text-anchor="middle" fill="#1c2420">questions)</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Review notes delivered</text>
+</svg>

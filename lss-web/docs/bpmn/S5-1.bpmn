@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_S5-1" targetNamespace="http://example.com/lss-learning-hub/bpmn">
+  <bpmn:collaboration id="Collab_S5-1">
+    <bpmn:participant id="Pool_S5-1" name="[AS-IS] Choosing the next business case" processRef="Process_S5-1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_S5-1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_S5-1_a" name="App">
+        <bpmn:flowNodeRef>N_S5-1_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S5-1_t</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S5-1_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="N_S5-1_s" name="Learner needs a case">
+      <bpmn:outgoing>Flow_S5-1_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="N_S5-1_t" name="Show the next built-in case (fixed set of 10)">
+      <bpmn:incoming>Flow_S5-1_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_S5-1_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="N_S5-1_e" name="No variety or personalisation">
+      <bpmn:incoming>Flow_S5-1_1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S5-1_0" sourceRef="N_S5-1_s" targetRef="N_S5-1_t"/>
+    <bpmn:sequenceFlow id="Flow_S5-1_1" sourceRef="N_S5-1_t" targetRef="N_S5-1_e"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_S5-1"><bpmndi:BPMNPlane id="Plane_S5-1" bpmnElement="Collab_S5-1">
+    <bpmndi:BPMNShape id="Shape_Pool_S5-1" bpmnElement="Pool_S5-1" isHorizontal="true"><dc:Bounds x="10" y="40" width="564" height="150"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S5-1_a" bpmnElement="Lane_S5-1_a" isHorizontal="true"><dc:Bounds x="44" y="40" width="530" height="150"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S5-1_s" bpmnElement="N_S5-1_s"><dc:Bounds x="126" y="97" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S5-1_t" bpmnElement="N_S5-1_t"><dc:Bounds x="242" y="84" width="140" height="61"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S5-1_e" bpmnElement="N_S5-1_e"><dc:Bounds x="462" y="97" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_Flow_S5-1_0" bpmnElement="Flow_S5-1_0"><di:waypoint x="162" y="115"/><di:waypoint x="242" y="115"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S5-1_1" bpmnElement="Flow_S5-1_1"><di:waypoint x="382" y="115"/><di:waypoint x="462" y="115"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

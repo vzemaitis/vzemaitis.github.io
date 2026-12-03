@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_S4-2" targetNamespace="http://example.com/lss-learning-hub/bpmn">
+  <bpmn:collaboration id="Collab_S4-2">
+    <bpmn:participant id="Pool_S4-2" name="[TO-BE] Statistics, history and mistakes" processRef="Process_S4-2"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_S4-2" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_S4-2_l" name="Learner">
+        <bpmn:flowNodeRef>N_S4-2_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_S4-2_a" name="App">
+        <bpmn:flowNodeRef>N_S4-2_a1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_a2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_S4-2_a3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="N_S4-2_s" name="Finishes a quiz, review or case">
+      <bpmn:outgoing>Flow_S4-2_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="N_S4-2_a1" name="Log event and first-try answers; update question state">
+      <bpmn:incoming>Flow_S4-2_0</bpmn:incoming>
+      <bpmn:incoming>Flow_S4-2_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S4-2_a2" name="Save to browser storage">
+      <bpmn:incoming>Flow_S4-2_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S4-2_t1" name="Open Statistics, History or Mistakes">
+      <bpmn:incoming>Flow_S4-2_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_S4-2_a3" name="Derive views: overview, weak topics, history, open and resolved mistakes">
+      <bpmn:incoming>Flow_S4-2_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_S4-2_g" name="Open mistakes?">
+      <bpmn:incoming>Flow_S4-2_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_S4-2_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="N_S4-2_t2" name="Practice open mistakes (up to 10)">
+      <bpmn:incoming>Flow_S4-2_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4-2_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="N_S4-2_e" name="Review done">
+      <bpmn:incoming>Flow_S4-2_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S4-2_0" sourceRef="N_S4-2_s" targetRef="N_S4-2_a1"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_1" sourceRef="N_S4-2_a1" targetRef="N_S4-2_a2"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_2" sourceRef="N_S4-2_a2" targetRef="N_S4-2_t1"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_3" sourceRef="N_S4-2_t1" targetRef="N_S4-2_a3"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_4" sourceRef="N_S4-2_a3" targetRef="N_S4-2_g"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_5" name="Yes" sourceRef="N_S4-2_g" targetRef="N_S4-2_t2"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_6" name="No" sourceRef="N_S4-2_g" targetRef="N_S4-2_e"/>
+    <bpmn:sequenceFlow id="Flow_S4-2_7" sourceRef="N_S4-2_t2" targetRef="N_S4-2_a1"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_S4-2"><bpmndi:BPMNPlane id="Plane_S4-2" bpmnElement="Collab_S4-2">
+    <bpmndi:BPMNShape id="Shape_Pool_S4-2" bpmnElement="Pool_S4-2" isHorizontal="true"><dc:Bounds x="10" y="40" width="1404" height="320"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S4-2_l" bpmnElement="Lane_S4-2_l" isHorizontal="true"><dc:Bounds x="44" y="40" width="1370" height="190"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_S4-2_a" bpmnElement="Lane_S4-2_a" isHorizontal="true"><dc:Bounds x="44" y="230" width="1370" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_s" bpmnElement="N_S4-2_s"><dc:Bounds x="126" y="117" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_a1" bpmnElement="N_S4-2_a1"><dc:Bounds x="242" y="257" width="140" height="76"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_a2" bpmnElement="N_S4-2_a2"><dc:Bounds x="410" y="265" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_t1" bpmnElement="N_S4-2_t1"><dc:Bounds x="578" y="105" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_a3" bpmnElement="N_S4-2_a3"><dc:Bounds x="746" y="250" width="140" height="91"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_g" bpmnElement="N_S4-2_g" isMarkerVisible="true"><dc:Bounds x="959" y="110" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_t2" bpmnElement="N_S4-2_t2"><dc:Bounds x="1082" y="43" width="140" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_N_S4-2_e" bpmnElement="N_S4-2_e"><dc:Bounds x="1302" y="162" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_0" bpmnElement="Flow_S4-2_0"><di:waypoint x="162" y="135"/><di:waypoint x="222" y="135"/><di:waypoint x="222" y="295"/><di:waypoint x="242" y="295"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_1" bpmnElement="Flow_S4-2_1"><di:waypoint x="382" y="295"/><di:waypoint x="410" y="295"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_2" bpmnElement="Flow_S4-2_2"><di:waypoint x="550" y="295"/><di:waypoint x="564" y="295"/><di:waypoint x="564" y="135"/><di:waypoint x="578" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_3" bpmnElement="Flow_S4-2_3"><di:waypoint x="718" y="135"/><di:waypoint x="732" y="135"/><di:waypoint x="732" y="295"/><di:waypoint x="746" y="295"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_4" bpmnElement="Flow_S4-2_4"><di:waypoint x="886" y="295"/><di:waypoint x="922" y="295"/><di:waypoint x="922" y="135"/><di:waypoint x="959" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_5" bpmnElement="Flow_S4-2_5"><di:waypoint x="984" y="110"/><di:waypoint x="984" y="73"/><di:waypoint x="1082" y="73"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_6" bpmnElement="Flow_S4-2_6"><di:waypoint x="984" y="160"/><di:waypoint x="984" y="180"/><di:waypoint x="1302" y="180"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_Flow_S4-2_7" bpmnElement="Flow_S4-2_7"><di:waypoint x="1152" y="103"/><di:waypoint x="1152" y="355"/><di:waypoint x="312" y="355"/><di:waypoint x="312" y="333"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
