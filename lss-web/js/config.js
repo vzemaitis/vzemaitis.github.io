@@ -8,7 +8,7 @@
 (function (G) {
   'use strict';
   const L = (G.LSS = G.LSS || {});
-  L.config = { AI_ENDPOINT: null, AI_TIMEOUT_MS: 60000 };
+  L.config = { AI_ENDPOINT: 'https://lss-case-generator.viliuszem11.workers.dev', AI_TIMEOUT_MS: 60000 };
   try {   // developer override for local testing only (set in the browser console: localStorage.lssAiEndpoint = 'http://localhost:8787')
     const o = G.localStorage && G.localStorage.getItem('lssAiEndpoint');
     if (o) L.config.AI_ENDPOINT = o;
