@@ -5,9 +5,9 @@ compatibility_date = "2025-06-01"
 
 [vars]
 # Where the website is served from (exact origin, no trailing slash). Several origins: comma separated.
-ALLOWED_ORIGINS = "https://YOUR-USER.github.io"
+ALLOWED_ORIGINS = "https://vzemaitis.github.io"
 # The published index file (python3 / node tools/rag/build_index.mjs creates data/rag-index.json)
-INDEX_URL = "https://YOUR-USER.github.io/lss-web/data/rag-index.json"
+INDEX_URL = "https://vzemaitis.github.io/lss-web/data/rag-index.json"
 # GEMINI_TEXT_MODEL = "gemini-flash-latest"
 # GEMINI_EMBED_MODEL = "gemini-embedding-001"
 # EMBED_DIMS = "768"
