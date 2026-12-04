@@ -14,12 +14,14 @@
     events: ['occurred_at', 'type', 'title', 'category_id', 'case_id', 'correct', 'total', 'score', 'passed'],
     category_progress: ['category_id', 'lesson_done', 'quizzes_taken', 'best_score', 'passed'],
     case_attempts: ['case_id', 'case_title', 'attempted_at', 'score', 'points', 'max_points', 'source', 'answer_text'],
-    case_tag_scores: ['case_id', 'attempted_at', 'category_id', 'earned', 'available']
+    case_tag_scores: ['case_id', 'attempted_at', 'category_id', 'earned', 'available'],
+    activity: ['occurred_at', 'kind', 'ok', 'total_ms', 'server_embed_ms', 'server_generate_ms', 'server_total_ms', 'attempts', 'model', 'http_status', 'error_code', 'message', 'case_id', 'info']
   };
   const DESCRIPTIONS = {
     categories: 'Lessons (dimension)', questions: 'Question bank (dimension)', question_state: 'Spaced-repetition state per question',
     answers: 'Every first-try answer', events: 'Quizzes, reviews and cases', category_progress: 'Lesson and quiz state',
-    case_attempts: 'Business case attempts', case_tag_scores: 'Points per skill area in each case attempt'
+    case_attempts: 'Business case attempts', case_tag_scores: 'Points per skill area in each case attempt',
+    activity: 'Technical log: AI requests with timings, exports'
   };
   const iso = (t) => (t ? new Date(t).toISOString() : '');
 
@@ -59,7 +61,16 @@
         }
       }
     }
-    const tables = { categories, questions, question_state, answers, events, category_progress, case_attempts, case_tag_scores };
+    const n = (v) => (v === undefined || v === null ? '' : v);
+    const activity = (state.activity || []).map((a) => {
+      const sv = a.server || {};
+      return {
+        occurred_at: iso(a.t), kind: a.kind, ok: a.ok === undefined ? '' : a.ok ? 1 : 0, total_ms: n(a.ms), server_embed_ms: n(sv.embedMs),
+        server_generate_ms: n(sv.generateMs), server_total_ms: n(sv.totalMs), attempts: n(sv.attempts), model: n(sv.model), http_status: n(a.status),
+        error_code: n(a.code), message: n(a.message), case_id: n(a.case_id), info: n(a.info)
+      };
+    });
+    const tables = { categories, questions, question_state, answers, events, category_progress, case_attempts, case_tag_scores, activity };
     return { tables, json: Object.assign({ app: 'lss-green-belt-web', schema_version: 1, exported_at: iso(now) }, tables) };
   }
 

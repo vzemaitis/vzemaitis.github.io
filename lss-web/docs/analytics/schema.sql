@@ -52,3 +52,12 @@ CREATE TABLE IF NOT EXISTS case_tag_scores (
   category_id TEXT NOT NULL REFERENCES categories(category_id),
   earned INTEGER, available INTEGER
 );
+CREATE TABLE IF NOT EXISTS activity (
+  activity_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  occurred_at TEXT NOT NULL,
+  kind TEXT NOT NULL,                      -- ai_request | export
+  ok INTEGER,                              -- 1 success, 0 failure (AI requests)
+  total_ms INTEGER,                        -- measured in the browser
+  server_embed_ms INTEGER, server_generate_ms INTEGER, server_total_ms INTEGER, attempts INTEGER, model TEXT,
+  http_status INTEGER, error_code TEXT, message TEXT, case_id TEXT, info TEXT
+);

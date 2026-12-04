@@ -1,6 +1,6 @@
 # Learning Hub (Lean Six Sigma Green Belt trainer): product documentation
 
-Version 0.5.0, 3 December 2026. This document describes how the product works, why it changed, and what the process looked like before (AS-IS) and after (TO-BE) each change. Every story has a text description and BPMN diagrams (`docs/bpmn/*.bpmn`, openable in bpmn.io or Camunda Modeler; the same diagrams are embedded here as SVG).
+Version 0.5.1, 3 December 2026. This document describes how the product works, why it changed, and what the process looked like before (AS-IS) and after (TO-BE) each change. Every story has a text description and BPMN diagrams (`docs/bpmn/*.bpmn`, openable in bpmn.io or Camunda Modeler; the same diagrams are embedded here as SVG).
 
 Companion files: [CHANGELOG.md](CHANGELOG.md), [CONTENT_REVIEW.md](CONTENT_REVIEW.md), [AI_INTEGRATION.md](AI_INTEGRATION.md), [analytics/](analytics/), [../README.md](../README.md).
 
@@ -27,14 +27,14 @@ It was reconstructed from the working session in which the product was built (re
 | `data/extra_content.json` | Corrections, lesson notes and extra questions found by checking the source against the book. | no |
 | `data/content-data.js` | Both JSON files wrapped for the browser (`tools/build-data.py`). | no |
 | `js/content.js` | Merges source and extra content into sections, lessons and questions. | no |
-| `js/store.js` | Saves and loads the learner's state (localStorage, with an in-memory fallback). | no |
+| `js/store.js` | Saves and loads the learner's state (localStorage, with an in-memory fallback) and writes the technical activity log. | no |
 | `js/engine.js` | Spaced repetition, weak-topic detection, review queue, progress %, quiz session rules. | no |
 | `js/cases.js` | The 10 business cases, case scoring, case selection and case validation. | no |
 | `js/config.js` | `AI_ENDPOINT` and timeout (dev override via localStorage). | no |
 | `js/ai.js` | Asks the case generator for an AI case, validates it, falls back to a built-in case. | no |
 | `worker/src/*` | Cloudflare Worker: retrieval (RAG), Gemini calls, case validation, limits. | no |
 | `tools/rag/*` | Course chunker, offline index builder, mock Gemini, key checker. | no |
-| `tools/test_ai.mjs` | 57 checks of the AI path. | no |
+| `tools/test_ai.mjs` | 59 checks of the AI path. | no |
 | `js/stats.js` | Statistics, mistakes and case statistics derived from the state. | no |
 | `js/export.js` | Flat tables, CSV and JSON for analysis. | no |
 | `js/app.js` | Screens, navigation (hash routes), menu, events. | yes |
@@ -54,9 +54,9 @@ Logic modules have no access to the screen, so they run unchanged in Node for te
 | `#/lesson/:id` | Lesson notes, reference table, formulas, start quiz |
 | `#/quiz`, `#/result` | Quiz session and its result |
 | `#/cases`, `#/case`, `#/case-result` | Test my skills: list, one case, result |
-| `#/stats`, `#/history`, `#/mistakes`, `#/export` | Statistics area (tabs) |
+| `#/stats`, `#/history`, `#/mistakes`, `#/log`, `#/export` | Statistics area (tabs); `#/log` is the Activity log |
 
-The hamburger menu (top left) contains Learning Hub, Course, Test my skills, Statistics, History, Mistakes (with a badge of open mistakes), Export data and Reset progress.
+The hamburger menu (top left) contains Learning Hub, Course, Test my skills, Statistics, History, Mistakes (with a badge of open mistakes), Activity log, Export data and Reset progress.
 
 ## 2. Operating principles
 
@@ -137,9 +137,13 @@ The ten cases:
 
 ### 2.9 Storage and export
 
-- State is kept in the browser under the key `lss-green-belt.web.v1`: question states, lesson states, streak, events, answers (latest 5,000 first-try answers), case attempts and the text of AI-generated cases (`aiCases`, latest 30). If storage is blocked it is kept in memory only.
-- **Export data** offers one JSON file or 8 CSV files. `tools/import_to_sqlite.py` loads the JSON into SQLite (schema in `docs/analytics/schema.sql`, 9 sample queries in `queries.sql`).
+- State is kept in the browser under the key `lss-green-belt.web.v1`: question states, lesson states, streak, events, answers (latest 5,000 first-try answers), case attempts, the text of AI-generated cases (`aiCases`, latest 30) and a technical activity log (`activity`, latest 300). If storage is blocked it is kept in memory only.
+- **Export data** offers one JSON file or 9 CSV files. `tools/import_to_sqlite.py` loads the JSON into SQLite (schema in `docs/analytics/schema.sql`, 9 sample queries in `queries.sql`).
 - No personal data is collected. The product makes no network calls unless the AI case generator is configured; then only weak-topic ids and titles and recent case ids are sent.
+
+### 2.9a Activity log
+
+The **Activity log** screen (`#/log`) shows, newest first: AI case requests, exports, and the finished quizzes, reviews and cases (the learning events of History). For every AI request it records the total time measured in the browser, whether it succeeded, and on failure the error code, HTTP status and message. The Worker adds its own timings in the response header `X-LSS-Timing` (embedding time, generation time over all attempts, number of attempts, total time, model); the page can read it because the Worker lists it in `Access-Control-Expose-Headers`. A summary shows request count, successes, failures, median time of successful requests and the slowest. Filters: All, AI requests, Learning, Other. The technical entries are in `state.activity` (latest 300) and in the export table `activity`. Nothing leaves the browser: the log is not sent anywhere. The Worker's own log (`npx wrangler tail`) additionally prints the real error of a failed request, which is never shown to the learner.
 
 ### 2.10 AI case generation (Gemini + RAG)
 
@@ -317,7 +321,7 @@ The content was checked against the book before use:
 **What changed**
 
 - `state.answers`: every first-try answer with time, question id, result and kind (latest 5,000). Answers given before this change are not in the log (the question states still hold their summary).
-- `js/export.js` builds 8 tables: `categories`, `questions`, `question_state`, `answers`, `events`, `category_progress`, `case_attempts`, `case_tag_scores`. CSV files carry a BOM so Excel reads them as UTF-8.
+- `js/export.js` builds 8 tables (9 since S10, which adds `activity`): `categories`, `questions`, `question_state`, `answers`, `events`, `category_progress`, `case_attempts`, `case_tag_scores`. CSV files carry a BOM so Excel reads them as UTF-8.
 - `tools/import_to_sqlite.py`, `docs/analytics/schema.sql` and 9 sample queries (accuracy by section, weakest lessons, hardest questions, learning curve, case skill areas, knowledge versus application gap, reviews due).
 
 **Verification.** Unit tests cover the tables, CSV escaping and old saved states. An end-to-end run in a browser downloaded the JSON and a CSV, the importer loaded them into SQLite, and all 9 sample queries ran against the result.
@@ -328,7 +332,7 @@ The content was checked against the book before use:
 
 **Request (2 Dec 2026, translated).** Create documentation from this conversation that shows working principles, change logs and AS-IS to TO-BE changes, in text and in BPMN diagrams, for every story and change.
 
-**What was built.** This document, `CHANGELOG.md`, and 18 BPMN 2.0 diagrams generated from one specification (`tools/docs/diagrams.py`) into `.bpmn` and `.svg` files, plus `documentation.html` (this document with diagrams embedded, for reading without a viewer).
+**What was built.** This document, `CHANGELOG.md`, and 20 BPMN 2.0 diagrams generated from one specification (`tools/docs/diagrams.py`) into `.bpmn` and `.svg` files, plus `documentation.html` (this document with diagrams embedded, for reading without a viewer).
 
 **Verification.** The generator checks diagram structure (one start, at least one end, no dangling flows, labelled gateway branches), file well-formedness, that every flow reference resolves, and that nodes, labels and flows do not overlap. `tools/docs/check_docs.py` checks that every diagram is used in this document and every file path mentioned exists. **(not verified)** The `.bpmn` files were not opened in a BPMN modeler (no network access here); they follow BPMN 2.0 with diagram interchange and should open in bpmn.io or Camunda Modeler.
 
@@ -352,9 +356,29 @@ To regenerate: `python3 tools/docs/build_bpmn.py`, then `python3 tools/docs/buil
 
 **What changed:** `js/config.js`, `js/ai.js` (real call, validation, fallback with note), `aiCases` in the state, AI section on the Test my skills screen with lesson sources, `case_title` in the export, `worker/`, `tools/rag/`, `tools/test_ai.mjs`, a fix in `engine.js` (a wrongly answered question is due immediately).
 
-**Verification.** `tools/test.js` (72 checks) and `tools/test_ai.mjs` (57 checks), plus a browser run against a mock Gemini server (generate, sources notice, scoring, statistics, history, export, fallback when the generator is down).
+**Verification.** `tools/test.js` (79 checks) and `tools/test_ai.mjs` (59 checks), plus a browser run against a mock Gemini server (generate, sources notice, scoring, statistics, history, export, fallback when the generator is down).
 
 **(not verified)** Real Gemini calls, model names (`gemini-flash-latest` is an unconfirmed alias), request shapes (the client tries several), free-tier limits and data-use terms (visible only in the owner's account and Google's terms), wrangler deployment, the per-instance in-memory rate limit, and real embedding quality. Run `tools/rag/check_gemini.mjs` with your key first.
+
+---
+
+### S10. Activity log: response times and other activity
+
+**Request (3 Dec 2026, translated).** Can the page also show the response times of these requests and logs of other activity? (Asked after "The case generator took too long" appeared with no way to tell where the time went.)
+
+**AS-IS.** When an AI request failed or was slow, the learner saw one short message. The cause was visible only in the Worker's log (`wrangler tail`), and neither the time nor the failure was kept (diagram S10-1).
+
+**TO-BE.** Every AI request is timed in the browser, and the Worker returns its own timings (S10-2). The result is saved as an Activity log entry whether it succeeded or failed, and shown on a new screen together with exports and finished learning activities.
+
+![S10-1 AS-IS](bpmn/S10-1.svg)
+
+![S10-2 TO-BE](bpmn/S10-2.svg)
+
+**What changed:** `L.store.logActivity` and `state.activity`; `js/ai.js` records every request (time, outcome, code, status, message, Worker timings); the Worker measures embedding and generation time and returns them in `X-LSS-Timing`, and logs the real error to its own log; Activity log screen and menu entry; export table `activity` (9 tables now) with schema and two sample queries.
+
+**Verification.** 8 new checks in `tools/test.js` (79 in total: log cap, successful and failed and unreachable requests, export columns) and 2 in `tools/test_ai.mjs` (59 in total: the timing header and the CORS expose header); a browser run against the mock Gemini confirmed that the timings reach the page across origins, the failed and successful requests appear, filters work, and the SQLite import and the new queries run.
+
+**(not verified)** Timings with the real Gemini API; the median is only meaningful after several real requests. The log lives in one browser only.
 
 ## 4. Traceability
 
@@ -369,6 +393,7 @@ To regenerate: `python3 tools/docs/build_bpmn.py`, then `python3 tools/docs/buil
 | S7 | Analysable data, DB advice | `export.js`, `tools/import_to_sqlite.py`, `docs/analytics/` | `tools/test.js` (export), end-to-end import and queries |
 | S8 | Documentation | `docs/`, `tools/docs/` | generator and `check_docs.py` |
 | S9 | Gemini + RAG cases | `worker/`, `tools/rag/`, `ai.js`, `config.js` | `tools/test_ai.mjs`, mock browser run |
+| S10 | Activity log, timings | `store.js`, `ai.js`, `app.js`, `export.js`, `worker/src/index.mjs` | `tools/test.js`, `tools/test_ai.mjs`, mock browser run |
 
 ## 5. Known limitations and backlog
 

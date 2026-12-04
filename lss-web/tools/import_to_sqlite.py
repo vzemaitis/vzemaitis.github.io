@@ -9,7 +9,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-TABLES = ['categories', 'questions', 'question_state', 'answers', 'events', 'category_progress', 'case_attempts', 'case_tag_scores']
+TABLES = ['categories', 'questions', 'question_state', 'answers', 'events', 'category_progress', 'case_attempts', 'case_tag_scores', 'activity']
 
 
 def main(src, dst):

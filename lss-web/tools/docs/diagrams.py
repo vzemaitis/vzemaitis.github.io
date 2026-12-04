@@ -193,4 +193,26 @@ DIAGRAMS = [
        N('t2', 'task', 'Publish the site with the new index', 'o', 5),
        N('e', 'end', 'Generator uses it within an hour', 'o', 6)],
       [F('s', 'b1'), F('b1', 'x1'), F('x1', 'gw'), F('gw', 'x1', 'Yes: wait, retry'), F('gw', 'b2', 'No'), F('b2', 't2'), F('t2', 'e')]),
+
+    # ------------------------------------------------------------ S10 Activity log
+    D('S10-1', 'AI request failure: what the learner could see', 'as-is',
+      [lane('l', 'Learner', 130), lane('a', 'App (browser)', 150), lane('w', 'Case generator (Worker)', 130)],
+      [N('s', 'start', 'Learner taps Generate case', 'l', 0),
+       N('a1', 'task', 'Send request and wait up to the time limit', 'a', 1),
+       N('w1', 'task', 'Work, answer or fail (reason only in the Worker log)', 'w', 2),
+       N('gw', 'xor', 'Answer in time?', 'a', 3),
+       N('e1', 'end', 'Case opens', 'l', 4),
+       N('e2', 'end', 'Short error message: no timings, no history', 'a', 4)],
+      [F('s', 'a1'), F('a1', 'w1'), F('w1', 'gw'), F('gw', 'e1', 'Yes'), F('gw', 'e2', 'No')]),
+
+    D('S10-2', 'Every AI request is timed and logged', 'to-be',
+      [lane('l', 'Learner', 130), lane('a', 'App (browser)', 150), lane('w', 'Case generator (Worker)', 150)],
+      [N('s', 'start', 'Learner taps Generate case', 'l', 0),
+       N('a1', 'task', 'Start the clock and send the request', 'a', 1),
+       N('w1', 'task', 'Time embedding, generation and attempts; return them in a header', 'w', 2),
+       N('a2', 'task', 'Stop the clock; save an Activity log entry (ok or error code)', 'a', 3),
+       N('gw', 'xor', 'Valid case?', 'a', 5),
+       N('e1', 'end', 'Case opens; timings in Activity log', 'l', 6),
+       N('e2', 'end', 'Message and built-in case; failure in Activity log', 'a', 6)],
+      [F('s', 'a1'), F('a1', 'w1'), F('w1', 'a2'), F('a2', 'gw'), F('gw', 'e1', 'Yes'), F('gw', 'e2', 'No')]),
 ]

@@ -25,7 +25,7 @@ function corsHeaders(request, env) {
   const ok = origin && allowed.includes(origin);
   return {
     ok,
-    headers: ok ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' }
+    headers: ok ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Expose-Headers': 'X-LSS-Timing', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' }
   };
 }
 
@@ -62,7 +62,8 @@ function parseBody(text, idx) {
   return { weakIds: [...new Set(ids)], industry };
 }
 
-export async function generateCase({ gemini, index, weakIds, industry, rnd = Math.random, now = Date.now, selfCheck = false }) {
+export async function generateCase({ gemini, index, weakIds, industry, rnd = Math.random, now = Date.now, selfCheck = false, timing = {} }) {
+  const clock = () => Date.now();
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const allIds = Object.keys(index.categories);
   let focus = weakIds;
@@ -70,7 +71,10 @@ export async function generateCase({ gemini, index, weakIds, industry, rnd = Mat
   const ind = industry || pick(INDUSTRIES);
   const titles = focus.map((id) => `${id} ${index.categories[id]}`);
   const queryText = `A realistic ${ind} business problem solved with Lean Six Sigma: ${titles.join('; ')}`;
+  const t0 = clock();
   const [qv] = await gemini.embed([queryText], 'RETRIEVAL_QUERY');
+  timing.embedMs = clock() - t0;
+  timing.generateMs = 0; timing.attempts = 0; timing.model = gemini.config.textModel;
   const chunks = retrieve(index, qv, { k: 8, boostIds: focus });
   const allowed = [...new Set(chunks.map((c) => c.categoryId).concat(focus))].sort();
   const known = new Set(allowed);
@@ -81,10 +85,13 @@ export async function generateCase({ gemini, index, weakIds, industry, rnd = Mat
 
   let lastErrors = [];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await gemini.generateJson({
+    const g0 = clock();
+    timing.attempts = attempt + 1;
+    let raw;
+    try { raw = await gemini.generateJson({
       system: SYSTEM_PROMPT, schema,
       prompt: attempt === 0 ? prompt : `${prompt}\n\nYour previous answer was rejected: ${lastErrors.join('; ')}. Fix these problems and return the full case again.`
-    });
+    }); } finally { timing.generateMs += clock() - g0; }
     let c;
     try { c = toAppCase(raw, { id, sources, model: gemini.config.textModel }); } catch { lastErrors = ['wrong structure']; continue; }
     lastErrors = validateCase(c, known);
@@ -107,7 +114,10 @@ async function selfCheckErrors(gemini, c) {
 export async function handle(request, env, deps = {}) {
   const url = new URL(request.url);
   const cors = corsHeaders(request, env);
-  const reply = (obj, status) => json(obj, status, cors.headers);
+  const started = Date.now();
+  const timing = {};
+  // Timings go back in a header (readable by the page through Access-Control-Expose-Headers); they hold no secrets.
+  const reply = (obj, status) => json(obj, status, Object.assign({}, cors.headers, url.pathname === '/case' ? { 'X-LSS-Timing': JSON.stringify(Object.assign({}, timing, { totalMs: Date.now() - started })) } : {}));
   try {
     if (request.method === 'OPTIONS') return new Response(null, { status: cors.ok ? 204 : 403, headers: cors.headers });
     if (url.pathname === '/health' && request.method === 'GET') {
@@ -129,9 +139,11 @@ export async function handle(request, env, deps = {}) {
       apiKey: env.GEMINI_API_KEY, baseUrl: env.GEMINI_BASE_URL || DEFAULTS.baseUrl, fetchImpl: deps.geminiFetch,
       textModel: env.GEMINI_TEXT_MODEL || DEFAULTS.textModel, embedModel: env.GEMINI_EMBED_MODEL || DEFAULTS.embedModel, dims: Number(env.EMBED_DIMS || DEFAULTS.dims)
     });
-    const c = await generateCase({ gemini, index, weakIds, industry, rnd: deps.rnd, now: deps.now, selfCheck: env.SELF_CHECK === '1' });
+    const c = await generateCase({ gemini, index, weakIds, industry, rnd: deps.rnd, now: deps.now, selfCheck: env.SELF_CHECK === '1', timing });
     return reply(c, 200);
   } catch (e) {
+    // Real cause goes to the Worker log only (`npx wrangler tail`); the key is never part of an error message.
+    try { console.error('case failed:', e && e.name, e && e.status, e && e.message); } catch { /* logging must never break a reply */ }
     if (e instanceof HttpError) return reply({ error: e.code, message: e.message }, e.status);
     if (e instanceof GeminiError) {
       const quota = e.status === 429;

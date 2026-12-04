@@ -10,7 +10,7 @@ code{background:#e8eee9;padding:1px 5px;border-radius:4px;font-size:.9em} pre co
 hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 @media print{body{background:#fff}.diagram{break-inside:avoid}}
 </style></head><body><main><h1>Learning Hub (Lean Six Sigma Green Belt trainer): product documentation</h1>
-<p>Version 0.5.0, 3 December 2026. This document describes how the product works, why it changed, and what the process looked like before (AS-IS) and after (TO-BE) each change. Every story has a text description and BPMN diagrams (<code>docs/bpmn/*.bpmn</code>, openable in bpmn.io or Camunda Modeler; the same diagrams are embedded here as SVG).</p>
+<p>Version 0.5.1, 3 December 2026. This document describes how the product works, why it changed, and what the process looked like before (AS-IS) and after (TO-BE) each change. Every story has a text description and BPMN diagrams (<code>docs/bpmn/*.bpmn</code>, openable in bpmn.io or Camunda Modeler; the same diagrams are embedded here as SVG).</p>
 <p>Companion files: <a href="#changelog">CHANGELOG.md</a>, <a href="CONTENT_REVIEW.md">CONTENT_REVIEW.md</a>, <a href="AI_INTEGRATION.md">AI_INTEGRATION.md</a>, <a href="analytics/">analytics/</a>, <a href="../README.md">../README.md</a>.</p>
 <h2>How this record was made</h2>
 <p>It was reconstructed from the working session in which the product was built (requests, decisions, errors and fixes) and then checked against the code, the tests and file timestamps. Where something could not be verified, it is marked <strong>(not verified)</strong>. Version numbers and dates were assigned retroactively: the dates come from file timestamps and the session, not from a release process.</p>
@@ -81,7 +81,7 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 </tr>
 <tr>
 <td><code>js/store.js</code></td>
-<td>Saves and loads the learner's state (localStorage, with an in-memory fallback).</td>
+<td>Saves and loads the learner's state (localStorage, with an in-memory fallback) and writes the technical activity log.</td>
 <td>no</td>
 </tr>
 <tr>
@@ -116,7 +116,7 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 </tr>
 <tr>
 <td><code>tools/test_ai.mjs</code></td>
-<td>57 checks of the AI path.</td>
+<td>59 checks of the AI path.</td>
 <td>no</td>
 </tr>
 <tr>
@@ -186,12 +186,12 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 <td>Test my skills: list, one case, result</td>
 </tr>
 <tr>
-<td><code>#/stats</code>, <code>#/history</code>, <code>#/mistakes</code>, <code>#/export</code></td>
-<td>Statistics area (tabs)</td>
+<td><code>#/stats</code>, <code>#/history</code>, <code>#/mistakes</code>, <code>#/log</code>, <code>#/export</code></td>
+<td>Statistics area (tabs); <code>#/log</code> is the Activity log</td>
 </tr>
 </tbody>
 </table>
-<p>The hamburger menu (top left) contains Learning Hub, Course, Test my skills, Statistics, History, Mistakes (with a badge of open mistakes), Export data and Reset progress.</p>
+<p>The hamburger menu (top left) contains Learning Hub, Course, Test my skills, Statistics, History, Mistakes (with a badge of open mistakes), Activity log, Export data and Reset progress.</p>
 <h2>2. Operating principles</h2>
 <h3>2.1 Course content</h3>
 <ul>
@@ -385,10 +385,12 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 </ul>
 <h3>2.9 Storage and export</h3>
 <ul>
-<li>State is kept in the browser under the key <code>lss-green-belt.web.v1</code>: question states, lesson states, streak, events, answers (latest 5,000 first-try answers), case attempts and the text of AI-generated cases (<code>aiCases</code>, latest 30). If storage is blocked it is kept in memory only.</li>
-<li><strong>Export data</strong> offers one JSON file or 8 CSV files. <code>tools/import_to_sqlite.py</code> loads the JSON into SQLite (schema in <code>docs/analytics/schema.sql</code>, 9 sample queries in <code>queries.sql</code>).</li>
+<li>State is kept in the browser under the key <code>lss-green-belt.web.v1</code>: question states, lesson states, streak, events, answers (latest 5,000 first-try answers), case attempts, the text of AI-generated cases (<code>aiCases</code>, latest 30) and a technical activity log (<code>activity</code>, latest 300). If storage is blocked it is kept in memory only.</li>
+<li><strong>Export data</strong> offers one JSON file or 9 CSV files. <code>tools/import_to_sqlite.py</code> loads the JSON into SQLite (schema in <code>docs/analytics/schema.sql</code>, 9 sample queries in <code>queries.sql</code>).</li>
 <li>No personal data is collected. The product makes no network calls unless the AI case generator is configured; then only weak-topic ids and titles and recent case ids are sent.</li>
 </ul>
+<h3>2.9a Activity log</h3>
+<p>The <strong>Activity log</strong> screen (<code>#/log</code>) shows, newest first: AI case requests, exports, and the finished quizzes, reviews and cases (the learning events of History). For every AI request it records the total time measured in the browser, whether it succeeded, and on failure the error code, HTTP status and message. The Worker adds its own timings in the response header <code>X-LSS-Timing</code> (embedding time, generation time over all attempts, number of attempts, total time, model); the page can read it because the Worker lists it in <code>Access-Control-Expose-Headers</code>. A summary shows request count, successes, failures, median time of successful requests and the slowest. Filters: All, AI requests, Learning, Other. The technical entries are in <code>state.activity</code> (latest 300) and in the export table <code>activity</code>. Nothing leaves the browser: the log is not sent anywhere. The Worker's own log (<code>npx wrangler tail</code>) additionally prints the real error of a failed request, which is never shown to the learner.</p>
 <h3>2.10 AI case generation (Gemini + RAG)</h3>
 <p><code>js/ai.js</code> calls the case generator (a Cloudflare Worker) only when <code>AI_ENDPOINT</code> in <code>js/config.js</code> is set (default <code>null</code>). The request carries the learner's weak topics (id and title) and recent case ids. The Worker embeds a query, retrieves the 8 most similar course chunks (max 3 per lesson, small boost for weak lessons) from the offline index <code>data/rag-index.json</code>, asks Gemini for one case as JSON restricted to those excerpts, validates it (one retry) and returns it. The browser validates again. On any failure or a 60-second timeout, the next built-in case is used with a note. The key lives only as a Worker secret. The RAG source is course content only, not the e-book. AI cases are kept in <code>state.aiCases</code> (latest 30). Full setup and limits: <a href="AI_INTEGRATION.md">AI_INTEGRATION.md</a>.</p>
 <h2>3. User stories: AS-IS, TO-BE and changes</h2>
@@ -1096,14 +1098,14 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 <p><strong>What changed</strong></p>
 <ul>
 <li><code>state.answers</code>: every first-try answer with time, question id, result and kind (latest 5,000). Answers given before this change are not in the log (the question states still hold their summary).</li>
-<li><code>js/export.js</code> builds 8 tables: <code>categories</code>, <code>questions</code>, <code>question_state</code>, <code>answers</code>, <code>events</code>, <code>category_progress</code>, <code>case_attempts</code>, <code>case_tag_scores</code>. CSV files carry a BOM so Excel reads them as UTF-8.</li>
+<li><code>js/export.js</code> builds 8 tables (9 since S10, which adds <code>activity</code>): <code>categories</code>, <code>questions</code>, <code>question_state</code>, <code>answers</code>, <code>events</code>, <code>category_progress</code>, <code>case_attempts</code>, <code>case_tag_scores</code>. CSV files carry a BOM so Excel reads them as UTF-8.</li>
 <li><code>tools/import_to_sqlite.py</code>, <code>docs/analytics/schema.sql</code> and 9 sample queries (accuracy by section, weakest lessons, hardest questions, learning curve, case skill areas, knowledge versus application gap, reviews due).</li>
 </ul>
 <p><strong>Verification.</strong> Unit tests cover the tables, CSV escaping and old saved states. An end-to-end run in a browser downloaded the JSON and a CSV, the importer loaded them into SQLite, and all 9 sample queries ran against the result.</p>
 <hr />
 <h3>S8. This documentation</h3>
 <p><strong>Request (2 Dec 2026, translated).</strong> Create documentation from this conversation that shows working principles, change logs and AS-IS to TO-BE changes, in text and in BPMN diagrams, for every story and change.</p>
-<p><strong>What was built.</strong> This document, <code>CHANGELOG.md</code>, and 18 BPMN 2.0 diagrams generated from one specification (<code>tools/docs/diagrams.py</code>) into <code>.bpmn</code> and <code>.svg</code> files, plus <code>documentation.html</code> (this document with diagrams embedded, for reading without a viewer).</p>
+<p><strong>What was built.</strong> This document, <code>CHANGELOG.md</code>, and 20 BPMN 2.0 diagrams generated from one specification (<code>tools/docs/diagrams.py</code>) into <code>.bpmn</code> and <code>.svg</code> files, plus <code>documentation.html</code> (this document with diagrams embedded, for reading without a viewer).</p>
 <p><strong>Verification.</strong> The generator checks diagram structure (one start, at least one end, no dangling flows, labelled gateway branches), file well-formedness, that every flow reference resolves, and that nodes, labels and flows do not overlap. <code>tools/docs/check_docs.py</code> checks that every diagram is used in this document and every file path mentioned exists. <strong>(not verified)</strong> The <code>.bpmn</code> files were not opened in a BPMN modeler (no network access here); they follow BPMN 2.0 with diagram interchange and should open in bpmn.io or Camunda Modeler.</p>
 <p>To regenerate: <code>python3 tools/docs/build_bpmn.py</code>, then <code>python3 tools/docs/build_docs.py</code> (needs the <code>markdown</code> package).</p>
 <hr />
@@ -1214,8 +1216,108 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 <text x="1152.0" y="154.0" text-anchor="middle" fill="#1c2420">within an hour</text>
 </svg></div>
 <p><strong>What changed:</strong> <code>js/config.js</code>, <code>js/ai.js</code> (real call, validation, fallback with note), <code>aiCases</code> in the state, AI section on the Test my skills screen with lesson sources, <code>case_title</code> in the export, <code>worker/</code>, <code>tools/rag/</code>, <code>tools/test_ai.mjs</code>, a fix in <code>engine.js</code> (a wrongly answered question is due immediately).</p>
-<p><strong>Verification.</strong> <code>tools/test.js</code> (72 checks) and <code>tools/test_ai.mjs</code> (57 checks), plus a browser run against a mock Gemini server (generate, sources notice, scoring, statistics, history, export, fallback when the generator is down).</p>
+<p><strong>Verification.</strong> <code>tools/test.js</code> (79 checks) and <code>tools/test_ai.mjs</code> (59 checks), plus a browser run against a mock Gemini server (generate, sources notice, scoring, statistics, history, export, fallback when the generator is down).</p>
 <p><strong>(not verified)</strong> Real Gemini calls, model names (<code>gemini-flash-latest</code> is an unconfirmed alias), request shapes (the client tries several), free-tier limits and data-use terms (visible only in the owner's account and Google's terms), wrangler deployment, the per-instance in-memory rate limit, and real embedding quality. Run <code>tools/rag/check_gemini.mjs</code> with your key first.</p>
+<hr />
+<h3>S10. Activity log: response times and other activity</h3>
+<p><strong>Request (3 Dec 2026, translated).</strong> Can the page also show the response times of these requests and logs of other activity? (Asked after "The case generator took too long" appeared with no way to tell where the time went.)</p>
+<p><strong>AS-IS.</strong> When an AI request failed or was slow, the learner saw one short message. The cause was visible only in the Worker's log (<code>wrangler tail</code>), and neither the time nor the failure was kept (diagram S10-1).</p>
+<p><strong>TO-BE.</strong> Every AI request is timed in the browser, and the Worker returns its own timings (S10-2). The result is saved as an Activity log entry whether it succeeded or failed, and shown on a new screen together with exports and finished learning activities.</p>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 464" width="920" height="464" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="AS-IS: AI request failure: what the learner could see">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="920" height="464" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#7a8580"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">AS-IS</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">AI request failure: what the learner could see</text>
+<rect x="10" y="40" width="900" height="410" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="866" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="150" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="866" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,245.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App (browser)</tspan></text>
+<rect x="10" y="320" width="34" height="130" fill="#7a8580" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="320" width="866" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,385.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Case generator</tspan><tspan x="0" dy="1.1em">(Worker)</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,245.0 L242.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,245.0 L396.0,245.0 L396.0,385.0 L410.0,385.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,385.0 L586.5,385.0 L586.5,245.0 L623.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M648.0,220.0 L648.0,105.0 L798.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="655.0" y="166.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M673.0,245.0 L798.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="681.0" y="238.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Learner taps Generate</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">case</text>
+<rect x="242.0" y="214.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="234.5" text-anchor="middle" fill="#1c2420">Send request and</text>
+<text x="312.0" y="249.5" text-anchor="middle" fill="#1c2420">wait up to the time</text>
+<text x="312.0" y="264.5" text-anchor="middle" fill="#1c2420">limit</text>
+<rect x="410.0" y="354.5" width="140" height="61" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="374.5" text-anchor="middle" fill="#1c2420">Work, answer or</text>
+<text x="480.0" y="389.5" text-anchor="middle" fill="#1c2420">fail (reason only</text>
+<text x="480.0" y="404.5" text-anchor="middle" fill="#1c2420">in the Worker log)</text>
+<path d="M648.0,220.0 L673.0,245.0 L648.0,270.0 L623.0,245.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M640.0,237.0 L656.0,253.0 M656.0,237.0 L640.0,253.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="642.0" y="212.0" text-anchor="end" fill="#1c2420" font-weight="600">Answer in time?</text>
+<circle cx="816.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="816.0" y="139.0" text-anchor="middle" fill="#1c2420">Case opens</text>
+<circle cx="816.0" cy="245.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="816.0" y="279.0" text-anchor="middle" fill="#1c2420">Short error message:</text>
+<text x="816.0" y="294.0" text-anchor="middle" fill="#1c2420">no timings, no history</text>
+</svg></div>
+<div class="diagram" role="group"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 484" width="1256" height="484" font-family="Segoe UI, system-ui, Arial, sans-serif" font-size="13" role="img" aria-label="TO-BE: Every AI request is timed and logged">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33403a"/></marker></defs>
+<rect width="1256" height="484" fill="#ffffff"/>
+<rect x="10" y="10" width="62" height="22" rx="11" fill="#1F8A4C"/><text x="41" y="25.5" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">TO-BE</text>
+<text x="82" y="26" font-weight="700" font-size="16" fill="#1c2420">Every AI request is timed and logged</text>
+<rect x="10" y="40" width="1236" height="430" fill="#fff" stroke="#33403a" stroke-width="1.5"/>
+<rect x="10" y="40" width="34" height="130" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="40" width="1202" height="130" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,105.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">Learner</tspan></text>
+<rect x="10" y="170" width="34" height="150" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="170" width="1202" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,245.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="0.35em">App (browser)</tspan></text>
+<rect x="10" y="320" width="34" height="150" fill="#1F8A4C" fill-opacity="0.14" stroke="#33403a" stroke-width="1.5"/>
+<rect x="44" y="320" width="1202" height="150" fill="none" stroke="#33403a" stroke-width="1"/>
+<text transform="translate(27.0,395.0) rotate(-90)" text-anchor="middle" font-weight="600" fill="#1c2420"><tspan x="0" dy="-0.55em">Case generator</tspan><tspan x="0" dy="1.1em">(Worker)</tspan></text>
+<path d="M162.0,105.0 L222.0,105.0 L222.0,245.0 L242.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M382.0,245.0 L396.0,245.0 L396.0,395.0 L410.0,395.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M550.0,395.0 L564.0,395.0 L564.0,245.0 L578.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M718.0,245.0 L959.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M984.0,220.0 L984.0,105.0 L1134.0,105.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="991.0" y="166.5" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">Yes</text>
+<path d="M1009.0,245.0 L1134.0,245.0" fill="none" stroke="#33403a" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="1017.0" y="238.0" text-anchor="start" font-size="12" font-weight="600" fill="#1c2420" stroke="#fff" stroke-width="3" paint-order="stroke">No</text>
+<circle cx="144.0" cy="105.0" r="18.0" fill="#fff" stroke="#1F8A4C" stroke-width="2.4"/>
+<text x="144.0" y="139.0" text-anchor="middle" fill="#1c2420">Learner taps Generate</text>
+<text x="144.0" y="154.0" text-anchor="middle" fill="#1c2420">case</text>
+<rect x="242.0" y="215.0" width="140" height="60" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="312.0" y="242.0" text-anchor="middle" fill="#1c2420">Start the clock and</text>
+<text x="312.0" y="257.0" text-anchor="middle" fill="#1c2420">send the request</text>
+<rect x="410.0" y="357.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="480.0" y="377.0" text-anchor="middle" fill="#1c2420">Time embedding,</text>
+<text x="480.0" y="392.0" text-anchor="middle" fill="#1c2420">generation and</text>
+<text x="480.0" y="407.0" text-anchor="middle" fill="#1c2420">attempts; return</text>
+<text x="480.0" y="422.0" text-anchor="middle" fill="#1c2420">them in a header</text>
+<rect x="578.0" y="207.0" width="140" height="76" rx="10" fill="#fff" stroke="#1c2420" stroke-width="1.6"/>
+<text x="648.0" y="227.0" text-anchor="middle" fill="#1c2420">Stop the clock;</text>
+<text x="648.0" y="242.0" text-anchor="middle" fill="#1c2420">save an Activity</text>
+<text x="648.0" y="257.0" text-anchor="middle" fill="#1c2420">log entry (ok or</text>
+<text x="648.0" y="272.0" text-anchor="middle" fill="#1c2420">error code)</text>
+<path d="M984.0,220.0 L1009.0,245.0 L984.0,270.0 L959.0,245.0 z" fill="#fff4d6" stroke="#1c2420" stroke-width="1.6"/>
+<path d="M976.0,237.0 L992.0,253.0 M992.0,237.0 L976.0,253.0" stroke="#1c2420" stroke-width="2.4"/>
+<text x="978.0" y="212.0" text-anchor="end" fill="#1c2420" font-weight="600">Valid case?</text>
+<circle cx="1152.0" cy="105.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="139.0" text-anchor="middle" fill="#1c2420">Case opens; timings in</text>
+<text x="1152.0" y="154.0" text-anchor="middle" fill="#1c2420">Activity log</text>
+<circle cx="1152.0" cy="245.0" r="18.0" fill="#fff" stroke="#b02a1d" stroke-width="5"/>
+<text x="1152.0" y="279.0" text-anchor="middle" fill="#1c2420">Message and built-in</text>
+<text x="1152.0" y="294.0" text-anchor="middle" fill="#1c2420">case; failure in</text>
+<text x="1152.0" y="309.0" text-anchor="middle" fill="#1c2420">Activity log</text>
+</svg></div>
+<p><strong>What changed:</strong> <code>L.store.logActivity</code> and <code>state.activity</code>; <code>js/ai.js</code> records every request (time, outcome, code, status, message, Worker timings); the Worker measures embedding and generation time and returns them in <code>X-LSS-Timing</code>, and logs the real error to its own log; Activity log screen and menu entry; export table <code>activity</code> (9 tables now) with schema and two sample queries.</p>
+<p><strong>Verification.</strong> 8 new checks in <code>tools/test.js</code> (79 in total: log cap, successful and failed and unreachable requests, export columns) and 2 in <code>tools/test_ai.mjs</code> (59 in total: the timing header and the CORS expose header); a browser run against the mock Gemini confirmed that the timings reach the page across origins, the failed and successful requests appear, filters work, and the SQLite import and the new queries run.</p>
+<p><strong>(not verified)</strong> Timings with the real Gemini API; the median is only meaningful after several real requests. The log lives in one browser only.</p>
 <h2>4. Traceability</h2>
 <table>
 <thead>
@@ -1281,6 +1383,12 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 <td><code>worker/</code>, <code>tools/rag/</code>, <code>ai.js</code>, <code>config.js</code></td>
 <td><code>tools/test_ai.mjs</code>, mock browser run</td>
 </tr>
+<tr>
+<td>S10</td>
+<td>Activity log, timings</td>
+<td><code>store.js</code>, <code>ai.js</code>, <code>app.js</code>, <code>export.js</code>, <code>worker/src/index.mjs</code></td>
+<td><code>tools/test.js</code>, <code>tools/test_ai.mjs</code>, mock browser run</td>
+</tr>
 </tbody>
 </table>
 <h2>5. Known limitations and backlog</h2>
@@ -1294,12 +1402,30 @@ hr{border:0;border-top:1px solid #dfe4e0;margin:2em 0} a{color:#1F8A4C}
 <li>Do not publish the e-book or long excerpts from it (copyright).</li>
 </ul><hr><section id="changelog"><h1>Changelog</h1>
 <p>Format: <a href="https://keepachangelog.com">Keep a Changelog</a>. Version numbers and dates were assigned retroactively from the working session and file timestamps (there was no release process). Each entry names the user story from <a href="PRODUCT_DOCUMENTATION.md">PRODUCT_DOCUMENTATION.md</a> and the AS-IS to TO-BE diagrams in <code>docs/bpmn/</code>.</p>
+<h2>[0.5.1] - 2026-12-03: Activity log, timings and first real-API fixes (story S10)</h2>
+<p>Diagrams: S10-1 (AS-IS), S10-2 (TO-BE).</p>
+<h3>Added</h3>
+<ul>
+<li>Activity log screen (<code>#/log</code>, menu entry and tab): AI requests with browser time and Worker timings (embedding, generation, attempts, model), failures with code, status and message, exports and finished learning activities; summary and filters.</li>
+<li>Worker returns <code>X-LSS-Timing</code> (exposed through CORS) and logs the real error of a failed request to its own log (<code>wrangler tail</code>).</li>
+<li>Export table <code>activity</code> (9 tables), schema, importer and two sample queries.</li>
+</ul>
+<h3>Fixed (found when running against the real Gemini API)</h3>
+<ul>
+<li>The API ignored the requested embedding size and returned 3072 values: the client now cuts to the configured size and normalises again.</li>
+<li>HTTP 503 ("high demand") is retried twice with a short wait.</li>
+<li>The index build resumes after a stop or a rate limit (progress file <code>rag-index.json.partial.json</code>), waits 65 s on a rate-limit answer, and uses smaller batches.</li>
+</ul>
+<h3>Not verified</h3>
+<ul>
+<li>Timings and limits with the real API over a longer period.</li>
+</ul>
 <h2>[0.5.0] - 2026-12-03: Gemini + RAG case generation (story S9)</h2>
 <p>Diagrams: S9-1, S9-2.</p>
 <h3>Added</h3>
 <ul>
 <li>Cloudflare Worker (<code>worker/</code>): retrieval over the course index, Gemini embedding and JSON generation, validation, CORS allow-list, size, rate and daily limits.</li>
-<li><code>tools/rag/</code>: chunker, index builder, mock Gemini, <code>check_gemini.mjs</code>. <code>tools/test_ai.mjs</code> (57 checks).</li>
+<li><code>tools/rag/</code>: chunker, index builder, mock Gemini, <code>check_gemini.mjs</code>. <code>tools/test_ai.mjs</code> (59 checks).</li>
 <li><code>js/config.js</code>, real <code>js/ai.js</code>; "Generate a case from the course" on Test my skills with sources; <code>state.aiCases</code>; <code>case_title</code> in the export.</li>
 </ul>
 <h3>Changed</h3>

@@ -2,11 +2,24 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Version numbers and dates were assigned retroactively from the working session and file timestamps (there was no release process). Each entry names the user story from [PRODUCT_DOCUMENTATION.md](PRODUCT_DOCUMENTATION.md) and the AS-IS to TO-BE diagrams in `docs/bpmn/`.
 
+## [0.5.1] - 2026-12-03: Activity log, timings and first real-API fixes (story S10)
+Diagrams: S10-1 (AS-IS), S10-2 (TO-BE).
+### Added
+- Activity log screen (`#/log`, menu entry and tab): AI requests with browser time and Worker timings (embedding, generation, attempts, model), failures with code, status and message, exports and finished learning activities; summary and filters.
+- Worker returns `X-LSS-Timing` (exposed through CORS) and logs the real error of a failed request to its own log (`wrangler tail`).
+- Export table `activity` (9 tables), schema, importer and two sample queries.
+### Fixed (found when running against the real Gemini API)
+- The API ignored the requested embedding size and returned 3072 values: the client now cuts to the configured size and normalises again.
+- HTTP 503 ("high demand") is retried twice with a short wait.
+- The index build resumes after a stop or a rate limit (progress file `rag-index.json.partial.json`), waits 65 s on a rate-limit answer, and uses smaller batches.
+### Not verified
+- Timings and limits with the real API over a longer period.
+
 ## [0.5.0] - 2026-12-03: Gemini + RAG case generation (story S9)
 Diagrams: S9-1, S9-2.
 ### Added
 - Cloudflare Worker (`worker/`): retrieval over the course index, Gemini embedding and JSON generation, validation, CORS allow-list, size, rate and daily limits.
-- `tools/rag/`: chunker, index builder, mock Gemini, `check_gemini.mjs`. `tools/test_ai.mjs` (57 checks).
+- `tools/rag/`: chunker, index builder, mock Gemini, `check_gemini.mjs`. `tools/test_ai.mjs` (59 checks).
 - `js/config.js`, real `js/ai.js`; "Generate a case from the course" on Test my skills with sources; `state.aiCases`; `case_title` in the export.
 ### Changed
 - OpenAI plan replaced by Google AI Studio (Gemini) because of the free tier. `docs/AI_INTEGRATION.md` rewritten.

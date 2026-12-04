@@ -12,6 +12,7 @@
   let run = null;            // active business case run
   let lastCase = null;       // { c, attempt, result } of the last finished case
   let historyFilter = 'all';
+  let logFilter = 'all';
   let aiBusy = false;        // an AI case is being generated
   let aiNote = null;         // why the last AI request fell back to a built-in case
 
@@ -49,6 +50,7 @@
       ${item('#/stats', '📊', 'Statistics')}
       ${item('#/history', '🕘', 'History')}
       ${item('#/mistakes', '❗', 'Mistakes', open ? `<span class="badge">${open}</span>` : '')}
+      ${item('#/log', '🧾', 'Activity log')}
       ${item('#/export', '💾', 'Export data')}
       <hr>
       <button class="link" data-act="reset"><span class="ico" aria-hidden="true">↺</span>Reset progress</button>`;
@@ -290,7 +292,7 @@
     aiBusy = true; aiNote = null; render(true);
     let c;
     try { c = await L.ai.getCase(state, course, { preferAi: true }); } finally { aiBusy = false; }
-    if (c.source !== 'ai') { aiNote = (c.note || 'The AI case could not be created.') + ' Nothing was lost.'; render(true); return; }
+    if (c.source !== 'ai') { aiNote = (c.note || 'The AI case could not be created.') + ' Nothing was lost.'; save(); render(true); return; }
     state.aiCases = state.aiCases || {};
     state.aiCases[c.id] = c;
     const keys = Object.keys(state.aiCases);
@@ -386,7 +388,7 @@
   // ------------------------------------------------------------ statistics, history, mistakes
   function statsTabs(route) {
     const t = (h, l) => `<a href="${h}" ${route === h ? 'aria-current="page"' : ''}>${l}</a>`;
-    return `<div class="tabs">${t('#/stats', 'Overview')}${t('#/history', 'History')}${t('#/mistakes', 'Mistakes')}${t('#/export', 'Export')}</div>`;
+    return `<div class="tabs">${t('#/stats', 'Overview')}${t('#/history', 'History')}${t('#/mistakes', 'Mistakes')}${t('#/log', 'Activity log')}${t('#/export', 'Export')}</div>`;
   }
 
   function viewStats() {
@@ -446,6 +448,56 @@
       <div class="card"><h2>Individual CSV files</h2>${rows}</div>`;
   }
 
+
+  // ------------------------------------------------------------ activity log (AI request timings and other activity)
+  const fmtMs = (ms) => (ms == null ? '–' : ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms');
+
+  function logRows() {
+    const rows = [];
+    (state.activity || []).forEach((a) => rows.push({ t: a.t, group: a.kind === 'ai_request' ? 'ai' : 'other', a }));
+    state.events.forEach((ev) => rows.push({ t: ev.t, group: 'learning', ev }));
+    return rows.sort((x, y) => y.t - x.t);
+  }
+
+  function logRow(r) {
+    if (r.ev) {
+      const ev = r.ev;
+      const label = ev.type === 'case' ? (ev.source === 'ai' ? 'AI business case finished' : 'Business case finished') : { quiz: 'Lesson quiz finished', review: 'Smart review finished', mistakes: 'Mistake practice finished' }[ev.type] || ev.type;
+      return `<div class="hist"><span style="font-size:1.3rem" aria-hidden="true">${ev.type === 'case' ? '🧪' : '📘'}</span><div class="grow"><b>${label}</b><br><span class="muted small">${fmtDate(ev.t)} · ${esc(ev.title)} · ${pct(ev.score)}</span></div></div>`;
+    }
+    const a = r.a;
+    if (a.kind === 'ai_request') {
+      const sv = a.server || {};
+      const parts = [`total ${fmtMs(a.ms)}`];
+      if (sv.embedMs != null) parts.push(`embedding ${fmtMs(sv.embedMs)}`);
+      if (sv.generateMs != null) parts.push(`generation ${fmtMs(sv.generateMs)}`);
+      if (sv.attempts) parts.push(`${sv.attempts} attempt${sv.attempts > 1 ? 's' : ''}`);
+      if (sv.model) parts.push(esc(sv.model));
+      const err = a.ok ? '' : `<br><span class="small" style="color:var(--bad,#b3261e)">${esc(a.code || 'error')}${a.status ? ' (HTTP ' + a.status + ')' : ''}: ${esc(a.message || '')}</span>`;
+      return `<div class="hist"><span style="font-size:1.3rem" aria-hidden="true">${a.ok ? '✅' : '⚠️'}</span><div class="grow"><b>AI case request ${a.ok ? 'succeeded' : 'failed'}</b><br><span class="muted small">${fmtDate(a.t)} · ${parts.join(' · ')}</span>${err}</div></div>`;
+    }
+    return `<div class="hist"><span style="font-size:1.3rem" aria-hidden="true">💾</span><div class="grow"><b>${esc(a.kind === 'export' ? 'Data exported' : a.kind)}</b><br><span class="muted small">${fmtDate(a.t)}${a.info ? ' · ' + esc(a.info) : ''}</span></div></div>`;
+  }
+
+  function viewLog() {
+    const all = logRows();
+    const ai = all.filter((r) => r.group === 'ai').map((r) => r.a);
+    const okAi = ai.filter((a) => a.ok);
+    const mss = okAi.map((a) => a.ms).sort((x, y) => x - y);
+    const median = mss.length ? mss[Math.floor((mss.length - 1) / 2)] : null;
+    const f = logFilter;
+    const rows = all.filter((r) => f === 'all' || r.group === f).slice(0, 200);
+    const chip = (k, l) => `<button data-act="log-filter" data-k="${k}" aria-pressed="${f === k}">${l}</button>`;
+    const summary = ai.length
+      ? `<div class="card"><h2>AI requests</h2><p class="muted small" style="margin-top:0">Time is measured in this browser; embedding, generation and attempts are measured inside the Worker.</p>
+          <div class="row wrap"><span class="chip">${ai.length} requests</span><span class="chip">${okAi.length} succeeded</span><span class="chip">${ai.length - okAi.length} failed</span><span class="chip">median ${fmtMs(median)} (successful)</span><span class="chip">slowest ${fmtMs(Math.max(...ai.map((a) => a.ms)))}</span></div></div>`
+      : '<div class="card"><h2>AI requests</h2><p class="muted">No AI requests yet. They are listed here with their timings once you generate a case.</p></div>';
+    return `<h1>Activity log</h1>${statsTabs('#/log')}${summary}
+      <div class="filters">${chip('all', 'All')}${chip('ai', 'AI requests')}${chip('learning', 'Learning')}${chip('other', 'Other')}</div>
+      <div class="card">${rows.length ? rows.map(logRow).join('') : '<div class="empty">Nothing here yet.</div>'}</div>
+      <p class="muted small">Latest 300 technical entries and 500 learning events are kept in this browser. The same data is in Export data (table <code>activity</code>).</p>`;
+  }
+
   function viewNotFound() { return '<div class="card empty"><h2>Page not found</h2><a class="btn" href="#/">Learning Hub</a></div>'; }
   function viewHomeRedirect() { G.setTimeout(() => go('#/lss'), 0); return ''; }
 
@@ -454,7 +506,7 @@
     [/^\/$/, viewHub], [/^\/lss$/, viewHome], [/^\/section\/(\d+)$/, viewSection], [/^\/lesson\/(GB-\d+)$/, viewLesson],
     [/^\/quiz$/, viewQuiz], [/^\/result$/, viewResult],
     [/^\/cases$/, viewCases], [/^\/case$/, viewCase], [/^\/case-result$/, viewCaseResult],
-    [/^\/stats$/, viewStats], [/^\/export$/, viewExport], [/^\/history$/, viewHistory], [/^\/mistakes$/, viewMistakes]
+    [/^\/stats$/, viewStats], [/^\/log$/, viewLog], [/^\/export$/, viewExport], [/^\/history$/, viewHistory], [/^\/mistakes$/, viewMistakes]
   ];
 
   function render(keepScroll) {
@@ -508,9 +560,10 @@
       case 'case-tick': run.ticks[i] = el.checked; el.closest('.kp').classList.toggle('on', el.checked); break;
       case 'case-finish': finishCase(); break;
       case 'quit-case': if (G.confirm('Leave this case? Your progress in it will be lost.')) { run = null; go('#/cases'); } break;
-      case 'export-json': L.exporter.download('lss-export.json', 'application/json', JSON.stringify(L.exporter.build(course, state, now()).json, null, 2)); break;
-      case 'export-csv': { const t = L.exporter.build(course, state, now()); L.exporter.download(el.dataset.k + '.csv', 'text/csv', L.exporter.toCsv(t.tables[el.dataset.k], L.exporter.COLUMNS[el.dataset.k])); break; }
+      case 'export-json': L.store.logActivity(state, { kind: 'export', info: 'JSON' }); save(); L.exporter.download('lss-export.json', 'application/json', JSON.stringify(L.exporter.build(course, state, now()).json, null, 2)); break;
+      case 'export-csv': { L.store.logActivity(state, { kind: 'export', info: el.dataset.k + '.csv' }); save(); const t = L.exporter.build(course, state, now()); L.exporter.download(el.dataset.k + '.csv', 'text/csv', L.exporter.toCsv(t.tables[el.dataset.k], L.exporter.COLUMNS[el.dataset.k])); break; }
       case 'filter': historyFilter = el.dataset.k; render(true); break;
+      case 'log-filter': logFilter = el.dataset.k; render(true); break;
     }
   });
 

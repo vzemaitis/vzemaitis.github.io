@@ -54,6 +54,11 @@ Try it without a key: `node tools/rag/mock_gemini.mjs` starts a fake Gemini on p
 ## Error codes (Worker)
 `origin_not_allowed`, `too_large`, `bad_json`, `rate_limited`, `not_configured`, `index_invalid`, `gemini_quota`, `gemini_error`, `invalid_case`, `server_error`. The app shows a built-in case with the message in every case.
 
+## Seeing what happened
+- In the app: menu, **Activity log**. Each AI request shows total time (browser) and, from the Worker, embedding time, generation time, number of attempts and model; failures show the error code and message.
+- In the Worker: `npx wrangler tail` prints `case failed: ...` with the real reason (for example Gemini HTTP 503). The reason is deliberately not shown to learners.
+- If the page says "took too long", raise `AI_TIMEOUT_MS` in `js/config.js` (milliseconds; default 60000). A "Canceled" request in `wrangler tail` means the browser gave up first.
+
 ## Troubleshooting
 - *"not configured"*: `AI_ENDPOINT` is empty, or the Worker has no key.
 - *`index_invalid`*: `INDEX_URL` wrong, or index built with a different model or `EMBED_DIMS`.
@@ -65,4 +70,4 @@ Try it without a key: `node tools/rag/mock_gemini.mjs` starts a fake Gemini on p
 Tutor chat, AI grading of written answers and AI explanations of mistakes (they were not chosen for this iteration).
 
 ## Tests
-`node tools/test_ai.mjs` (57 checks: retrieval, chunking, client shape fallback, Worker limits and errors, index building) and a browser run against the mock. **Not tested:** real Gemini, real model names, wrangler/Cloudflare deployment, real embedding quality.
+`node tools/test_ai.mjs` (59 checks: retrieval, chunking, client shape fallback, Worker limits and errors, index building) and a browser run against the mock. **Not tested:** real Gemini, real model names, wrangler/Cloudflare deployment, real embedding quality.

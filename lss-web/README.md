@@ -10,12 +10,13 @@ Duolingo-style trainer for Lean Six Sigma Green Belt. Static website: plain HTML
   - **Statistics**: progress, accuracy, streak, weak topics, case skill areas and recurring gaps.
   - **History**: every quiz, review and case, with filters.
   - **Export data**: download everything as JSON or CSV for analysis; load it into SQLite with `tools/import_to_sqlite.py` (queries in `docs/analytics/`).
+  - **Activity log**: every AI request with its response time (browser and Worker), failures with their reason, exports and finished activities.
   - **Mistakes**: open and resolved wrong answers with explanations, and a "Practice open mistakes" session.
 - **AI cases (optional)**: Gemini + RAG over the course content through a Cloudflare Worker, off until you set it up. See `docs/AI_INTEGRATION.md`. Build the course index yourself with your own key.
 
 ## Documentation
 - `docs/documentation.html` (open in a browser) or `docs/PRODUCT_DOCUMENTATION.md`: operating principles, user stories, AS-IS and TO-BE with BPMN diagrams, traceability.
-- `docs/CHANGELOG.md`, `docs/bpmn/` (18 diagrams, `.bpmn` for bpmn.io / Camunda Modeler and `.svg`).
+- `docs/CHANGELOG.md`, `docs/bpmn/` (20 diagrams, `.bpmn` for bpmn.io / Camunda Modeler and `.svg`).
 - Regenerate: `python3 tools/docs/build_bpmn.py && python3 tools/docs/build_docs.py && python3 tools/docs/check_docs.py`.
 
 ## Run

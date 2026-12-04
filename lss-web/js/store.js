@@ -15,6 +15,7 @@
       events: [],         // chronological log: lesson quizzes, reviews, business cases
       aiCases: {},        // full text of AI-generated cases the learner started (latest 30), so statistics and retries keep working
       answers: [],        // every first-try answer: { t, q (question id), c (1 correct / 0 wrong), k (quiz|review|mistakes) }
+      activity: [],       // technical log (latest 300): AI requests with timings, exports. Quizzes and cases are in `events`.
       cases: {}           // caseId -> { attempts: [...] }
     };
   }
@@ -32,11 +33,20 @@
     try { G.localStorage && G.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
+  /** Adds one entry to state.activity (kept short). Never throws. */
+  function logActivity(state, entry) {
+    try {
+      if (!Array.isArray(state.activity)) state.activity = [];
+      state.activity.push(Object.assign({ t: Date.now() }, entry));
+      if (state.activity.length > 300) state.activity.splice(0, state.activity.length - 300);
+    } catch (e) { /* logging must never break the app */ }
+  }
+
   function reset() {
     memory = null;
     try { G.localStorage && G.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     return empty();
   }
 
-  L.store = { load, save, reset, empty };
+  L.store = { load, save, reset, empty, logActivity };
 })(globalThis);

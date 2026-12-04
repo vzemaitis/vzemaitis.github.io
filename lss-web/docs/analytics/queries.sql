@@ -41,3 +41,10 @@ GROUP BY c.category_id ORDER BY quiz_accuracy_pct - case_skill_pct DESC;
 SELECT q.question_id, c.title, s.box, s.due_at FROM question_state s
 JOIN questions q USING (question_id) JOIN categories c ON c.category_id = q.category_id
 WHERE s.due_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ORDER BY s.due_at LIMIT 20;
+
+-- 10. AI request timings and failure reasons
+SELECT date(occurred_at) AS day, COUNT(*) AS requests, SUM(ok) AS succeeded,
+       ROUND(AVG(CASE WHEN ok = 1 THEN total_ms END) / 1000.0, 1) AS avg_seconds,
+       MAX(total_ms) / 1000.0 AS slowest_seconds
+FROM activity WHERE kind = 'ai_request' GROUP BY day ORDER BY day;
+SELECT error_code, http_status, COUNT(*) AS n FROM activity WHERE kind = 'ai_request' AND ok = 0 GROUP BY error_code, http_status ORDER BY n DESC;

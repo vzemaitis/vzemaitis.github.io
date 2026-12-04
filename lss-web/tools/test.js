@@ -149,7 +149,7 @@ xs.answers.push({ t: T0, q: course.questions[0].id, c: 1, k: 'quiz' });
 E.applyAnswer(xs, course.questions[0].id, true, T0);
 xs.cases['CASE-01'] = { attempts: [{ t: T0, score: 0.5, points: 3, max: 7, text: 'a, "quoted"\nline', tagScores: { 'GB-06': [1, 2] } }] };
 const xt = X.build(course, xs, T0);
-check('export has all 8 tables with column definitions', Object.keys(xt.tables).every((k) => X.COLUMNS[k]) && Object.keys(xt.tables).length === 8);
+check('export has all 9 tables with column definitions', Object.keys(xt.tables).every((k) => X.COLUMNS[k]) && Object.keys(xt.tables).length === 9);
 check('dimension tables are complete', xt.tables.categories.length === 32 && xt.tables.questions.length === 123);
 check('answer row is linked to its lesson', xt.tables.answers[0].category_id === course.questions[0].categoryId && xt.tables.answers[0].correct === 1);
 check('case tag scores are flattened', xt.tables.case_tag_scores.length === 1 && xt.tables.case_tag_scores[0].available === 2);
@@ -182,6 +182,45 @@ L.ai.getCase(L.store.empty(), course).then((c) => {
   return L.ai.getCase(L.store.empty(), course, { preferAi: true });
 }).then((c) => {
   check('asking for an AI case without a generator explains why and gives a built-in case', c.source === 'library' && /not configured/.test(c.note), c.note);
+  return activityTests();
+}).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 });
+
+// ---------------------------------------------------------------- activity log
+async function activityTests() {
+  console.log('activity log');
+  const st = L.store.empty();
+  for (let i = 0; i < 305; i++) L.store.logActivity(st, { kind: 'export', info: 'n' + i });
+  check('activity log keeps the latest 300 entries', st.activity.length === 300 && st.activity[299].info === 'n304');
+  L.store.logActivity({}, { kind: 'x' });
+  check('logging works on an old saved state without the field', true);
+
+  L.config.AI_ENDPOINT = 'https://example.invalid';
+  const goodCase = JSON.parse(JSON.stringify(L.cases.LIBRARY[0])); goodCase.id = 'AI-test-1';
+  const realFetch = globalThis.fetch;
+  const timing = { embedMs: 400, generateMs: 7200, attempts: 2, totalMs: 7700, model: 'm-test' };
+  globalThis.fetch = async () => ({ ok: true, status: 200, headers: { get: (h) => (h === 'X-LSS-Timing' ? JSON.stringify(timing) : null) }, json: async () => goodCase });
+  const s1 = L.store.empty();
+  const c1 = await L.ai.getCase(s1, course, { preferAi: true });
+  const a1 = s1.activity[0];
+  check('a successful AI request is logged with browser and server timings', c1.source === 'ai' && a1.kind === 'ai_request' && a1.ok === true && typeof a1.ms === 'number' && a1.server.generateMs === 7200 && a1.case_id === 'AI-test-1', a1);
+
+  globalThis.fetch = async () => ({ ok: false, status: 502, headers: { get: () => JSON.stringify({ attempts: 1 }) }, json: async () => ({ error: 'gemini_error', message: 'The AI service failed. Try again.' }) });
+  const s2 = L.store.empty();
+  const c2 = await L.ai.getCase(s2, course, { preferAi: true });
+  const a2 = s2.activity[0];
+  check('a failed AI request is logged with code, status and message, and a built-in case is returned', c2.source === 'library' && a2.ok === false && a2.code === 'gemini_error' && a2.status === 502 && /failed/.test(a2.message) && a2.server.attempts === 1, a2);
+
+  globalThis.fetch = async () => { throw new TypeError('network down'); };
+  const s3 = L.store.empty();
+  await L.ai.getCase(s3, course, { preferAi: true });
+  check('an unreachable generator is logged as network', s3.activity[0].ok === false && s3.activity[0].code === 'network');
+
+  const ex = L.exporter.build(course, s2, T0).tables.activity;
+  check('activity is exported with timings and error fields', ex.length === 1 && ex[0].kind === 'ai_request' && ex[0].ok === 0 && ex[0].http_status === 502 && ex[0].error_code === 'gemini_error' && ex[0].server_total_ms === '', ex[0]);
+  const ex1 = L.exporter.build(course, s1, T0).tables.activity[0];
+  check('successful request export has server timings', ex1.server_embed_ms === 400 && ex1.server_generate_ms === 7200 && ex1.attempts === 2 && ex1.model === 'm-test' && ex1.case_id === 'AI-test-1', ex1);
+  globalThis.fetch = realFetch; L.config.AI_ENDPOINT = null;
+}

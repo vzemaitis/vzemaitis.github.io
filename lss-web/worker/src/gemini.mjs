@@ -132,12 +132,12 @@ export function parseJsonLoose(text) {
 }
 
 /** Retries 429 and 5xx a few times with backoff (used by the offline index build, not by the Worker). */
-export async function withRetry(fn, { tries = 5, baseMs = 2000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRetry } = {}) {
+export async function withRetry(fn, { tries = 5, baseMs = 2000, factor = 2, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRetry } = {}) {
   for (let i = 0; ; i++) {
     try { return await fn(); } catch (e) {
       const retryable = e instanceof GeminiError && (e.status === 429 || e.status >= 500);
       if (!retryable || i >= tries - 1) throw e;
-      const wait = e.retryAfter ? Number(e.retryAfter) * 1000 || baseMs : baseMs * 2 ** i;
+      const wait = e.retryAfter ? Number(e.retryAfter) * 1000 || baseMs : baseMs * factor ** i;
       if (onRetry) onRetry(e, wait, i + 1);
       await sleep(wait);
     }
